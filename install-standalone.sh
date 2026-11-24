@@ -139,3 +139,47 @@ s = s.replace(
 s = s.replace("    clear\n", "    show_header\n", 1)
 p.write_text(s)
 PATCH
+
+python3 - <<'PATCH'
+from pathlib import Path
+
+p = Path("/opt/csvoidx-manager/admin-menu.sh")
+s = p.read_text()
+
+if 'source "$BASE/ssh-users.sh"' not in s:
+    s = s.replace(
+        'source "$BASE/bandwidth-view.sh"',
+        '''source "$BASE/bandwidth-view.sh"
+source "$BASE/ssh-users.sh"
+source "$BASE/user-edit-delete.sh"
+source "$BASE/renew-user.sh"
+source "$BASE/lock-user.sh"
+source "$BASE/unlock-user.sh"'''
+    )
+
+if "1. Create SSH User" not in s:
+    s = s.replace(
+        '    echo " 7. List Managed Users"',
+        '''    echo " 1. Create SSH User"
+    echo " 2. Delete SSH User"
+    echo " 3. Renew SSH User"
+    echo " 4. Lock SSH User"
+    echo " 5. Unlock SSH User"
+    echo " 6. Edit User Details"
+    echo " 7. List Managed Users"'''
+    )
+
+    s = s.replace(
+        '        7) csvoidx_list_users ;;',
+        '''        1) create_ssh_user ;;
+        2) delete_ssh_user ;;
+        3) renew_ssh_user ;;
+        4) lock_ssh_user ;;
+        5) unlock_ssh_user ;;
+        6) edit_ssh_user ;;
+        7) csvoidx_list_users ;;'''
+    )
+
+p.write_text(s)
+PATCH
+
