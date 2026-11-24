@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# CSVOIDX_FINAL_FIX_V1
+apt-get update
+apt-get install -y python3 openssh-server iproute2 curl ca-certificates
+
+
 if [[ $EUID -ne 0 ]]; then
     echo "Run as root."
     exit 1
@@ -92,7 +97,7 @@ chmod 755 /opt/csvoidx-manager/admin-menu.sh
 ln -sfn /opt/csvoidx-manager/admin-menu.sh \
     /usr/local/bin/csvoidx-admin
 
-echo "[OK] CSVOIDX installation completed."
+echo "[OK] Manager files installed."
 echo "Launch: csvoidx-admin"
 
 
@@ -220,7 +225,11 @@ echo
 echo "========== DOMAIN CONFIGURATION =========="
 
 while true; do
-    read -rp "Enter Your Domain: " DOMAIN
+    read -rp "Enter Your Domain (or 0 to skip): " DOMAIN
+    if [[ "$DOMAIN" == "0" ]]; then
+        DOMAIN="NOT CONFIGURED"
+        break
+    fi
 
     if [[ "$DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}$ ]] &&
        [[ "$DOMAIN" != *..* ]] &&
@@ -236,7 +245,7 @@ printf '%s\n' "$DOMAIN" > /etc/csvoidx/domain.conf
 chmod 644 /etc/csvoidx/domain.conf
 
 echo "[OK] Domain saved: $DOMAIN"
-echo "[OK] CSVOIDX Manager Ready"
+echo "[OK] Domain configuration completed."
 echo "Launch: csvoidx-admin"
 
 echo "[INFO] Installing web server dependencies..."
@@ -246,3 +255,36 @@ apt-get install -y nginx certbot python3-certbot-nginx ca-certificates
 
 echo "[OK] Web server and SSL tools installed."
 echo "[INFO] Manual domain and certificate setup required."
+
+
+python3 - <<'PATCH'
+from pathlib import Path
+
+p = Path("/opt/csvoidx-manager/admin-menu.sh")
+s = p.read_text()
+
+s = s.replace(
+    "systemctl status csvoidx-ws --no-pager",
+    """if systemctl cat csvoidx-ws.service >/dev/null 2>&1; then
+                systemctl status csvoidx-ws --no-pager || true
+            else
+                echo "WebSocket: NOT CONFIGURED"
+            fi"""
+)
+
+s = s.replace(
+    "journalctl -u csvoidx-ws -n 20 --no-pager",
+    """if systemctl cat csvoidx-ws.service >/dev/null 2>&1; then
+                journalctl -u csvoidx-ws -n 20 --no-pager
+            fi"""
+)
+
+p.write_text(s)
+PATCH
+
+bash -n /opt/csvoidx-manager/admin-menu.sh
+
+echo "========================================"
+echo "[OK] CSVOIDX INSTALLATION COMPLETED"
+echo "Launch command: csvoidx-admin"
+echo "========================================"
