@@ -78,3 +78,11 @@ for module in registry expiry user-list; do
 done
 
 echo "CSVOIDX administration modules installed."
+
+for module in ssh-users user-edit-delete ssh-password lock-user unlock-user renew-user; do
+    bash -n "modules/$module.sh" || exit 1
+    install -m 644 "modules/$module.sh" \
+        "/opt/csvoidx-manager/modules/$module.sh"
+done
+
+echo "SSH administration modules ready."

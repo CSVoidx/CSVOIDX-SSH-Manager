@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-source /opt/csvoidx-manager/modules/protocol-manager.sh
 
 PURPLE='\033[1;35m'
 CYAN='\033[1;36m'
@@ -68,8 +67,7 @@ main_menu() {
         menu_pair 3 "Renew SSH User" 4 "Lock SSH User"
         menu_pair 5 "Unlock SSH User" 6 "Edit User Details"
         menu_pair 7 "List Managed Users" 8 "Generate Client Config"
-        menu_pair 9 "Create Trial Account" 10 "View User Bandwidth"
-        menu_item 11 "Bulk Create Users"
+        menu_item 10 "View User Bandwidth"
         printf '\n\n'
 
         printf "${CYAN}━━━━━━━━━━━━━━━━━━ VPN & PROTOCOLS ━━━━━━━━━━━━━━━━━━${RESET}\n"
@@ -152,5 +150,6 @@ csvoidx_intro() {
     sleep 0.6
 }
 
+source /opt/csvoidx-manager/modules/protocol-manager.sh
 csvoidx_intro
 main_menu
