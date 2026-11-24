@@ -62,3 +62,19 @@ echo "[OK] Domain configuration saved"
 echo "[OK] Installer preflight completed"
 echo
 echo "Next: Install SSH, Nginx, TLS and protocol services."
+
+install -d -m 700 /var/lib/csvoidx-manager
+install -d -m 700 /var/lib/csvoidx/bandwidth
+touch /var/lib/csvoidx-manager/users.txt
+chmod 600 /var/lib/csvoidx-manager/users.txt
+
+echo "CSVOIDX storage initialization complete."
+
+install -d -m 755 /opt/csvoidx-manager/modules
+
+for module in registry expiry user-list; do
+    install -m 644 "modules/$module.sh" \
+        "/opt/csvoidx-manager/modules/$module.sh"
+done
+
+echo "CSVOIDX administration modules installed."
