@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-BASE="/opt/csvoidx-manager"
+BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "===================================="
 echo " CSVOIDX INSTALLATION CONTROLLER"
