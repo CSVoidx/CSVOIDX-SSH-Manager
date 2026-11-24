@@ -238,3 +238,11 @@ chmod 644 /etc/csvoidx/domain.conf
 echo "[OK] Domain saved: $DOMAIN"
 echo "[OK] CSVOIDX Manager Ready"
 echo "Launch: csvoidx-admin"
+
+echo "[INFO] Installing web server dependencies..."
+
+apt-get update
+apt-get install -y nginx certbot python3-certbot-nginx ca-certificates
+
+echo "[OK] Web server and SSL tools installed."
+echo "[INFO] Manual domain and certificate setup required."
