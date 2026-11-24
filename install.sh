@@ -93,3 +93,10 @@ for module in bandwidth-view protocol-manager; do
 done
 
 echo "[OK] Administration modules installed."
+
+install -m 755 manager.sh /opt/csvoidx-manager/manager.sh
+
+ln -sfn /opt/csvoidx-manager/manager.sh /usr/local/bin/csvoidx
+
+echo "[OK] Manager launcher installed."
+echo "Launch command: csvoidx"
