@@ -183,3 +183,33 @@ if "1. Create SSH User" not in s:
 p.write_text(s)
 PATCH
 
+
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/opt/csvoidx-manager/admin-menu.sh")
+s = p.read_text()
+
+if "HTTP Proxy Status" not in s:
+    s = s.replace(
+        '    echo " 0. Exit"',
+        '    echo "23. HTTP Proxy Status"\n'
+        '    echo " 0. Exit"'
+    )
+
+    s = s.replace(
+        '        0) exit 0 ;;',
+        '''        23)
+            echo "=== HTTP PROXY STATUS ==="
+            systemctl status tinyproxy --no-pager
+            echo "=== LISTENING PORTS ==="
+            ss -lntp | grep tinyproxy || true
+            echo "=== RECENT LOGS ==="
+            journalctl -u tinyproxy -n 20 --no-pager
+            ;;
+        0) exit 0 ;;'''
+    )
+
+p.write_text(s)
+PY
+
