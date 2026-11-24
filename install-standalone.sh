@@ -214,3 +214,27 @@ p.write_text(s)
 PY
 
 sed -i 's|systemctl status tinyproxy --no-pager|if systemctl cat tinyproxy.service >/dev/null 2>\&1; then systemctl status tinyproxy --no-pager; else echo "Tinyproxy: NOT INSTALLED"; fi|' /opt/csvoidx-manager/admin-menu.sh
+
+# DOMAIN_SETUP_V1
+echo
+echo "========== DOMAIN CONFIGURATION =========="
+
+while true; do
+    read -rp "Enter Your Domain: " DOMAIN
+
+    if [[ "$DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}$ ]] &&
+       [[ "$DOMAIN" != *..* ]] &&
+       getent ahostsv4 "$DOMAIN" >/dev/null; then
+        break
+    fi
+
+    echo "[ERROR] Invalid domain or DNS not configured."
+done
+
+install -d -m 755 /etc/csvoidx
+printf '%s\n' "$DOMAIN" > /etc/csvoidx/domain.conf
+chmod 644 /etc/csvoidx/domain.conf
+
+echo "[OK] Domain saved: $DOMAIN"
+echo "[OK] CSVOIDX Manager Ready"
+echo "Launch: csvoidx-admin"
