@@ -86,3 +86,10 @@ for module in ssh-users user-edit-delete ssh-password lock-user unlock-user rene
 done
 
 echo "SSH administration modules ready."
+
+for module in bandwidth-view protocol-manager; do
+    install -m 644 "modules/$module.sh" \
+        "/opt/csvoidx-manager/modules/$module.sh"
+done
+
+echo "[OK] Administration modules installed."
