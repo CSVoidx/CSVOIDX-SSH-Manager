@@ -213,3 +213,4 @@ if "HTTP Proxy Status" not in s:
 p.write_text(s)
 PY
 
+sed -i 's|systemctl status tinyproxy --no-pager|if systemctl cat tinyproxy.service >/dev/null 2>\&1; then systemctl status tinyproxy --no-pager; else echo "Tinyproxy: NOT INSTALLED"; fi|' /opt/csvoidx-manager/admin-menu.sh
