@@ -41,3 +41,57 @@ printf '%s' 'IyEvdXNyL2Jpbi9lbnYgYmFzaAoKdmlld191c2VyX2JhbmR3aWR0aCgpIHsKICAgIGx
 chmod 644 /opt/csvoidx-manager/modules/*.sh
 echo "[OK] SSH administration modules installed."
 echo "[OK] Existing network services unchanged."
+
+cat > /opt/csvoidx-manager/admin-menu.sh <<'MENU'
+#!/usr/bin/env bash
+
+BASE=/opt/csvoidx-manager/modules
+
+source "$BASE/registry.sh"
+source "$BASE/expiry.sh"
+source "$BASE/user-list.sh"
+source "$BASE/bandwidth-view.sh"
+
+while true; do
+    clear
+    printf '\033[1;36m'
+    echo "========================================"
+    echo "       CSVOIDX SSH MANAGER v1.0"
+    echo "========================================"
+    printf '\033[0m'
+
+    echo " 7. List Managed Users"
+    echo "10. View User Bandwidth"
+    echo "12. SSH Protocol Status"
+    echo "21. WebSocket Service Status"
+    echo " 0. Exit"
+
+    read -rp "Select: " opt
+
+    case "$opt" in
+        7) csvoidx_list_users ;;
+        10) view_user_bandwidth ;;
+        12)
+            systemctl status ssh --no-pager
+            ss -lnt
+            ;;
+        21)
+            systemctl status csvoidx-ws --no-pager
+            journalctl -u csvoidx-ws -n 20 --no-pager
+            ;;
+        0) exit 0 ;;
+        *) echo "Invalid option." ;;
+    esac
+
+    read -rp "Press Enter to continue..."
+done
+MENU
+
+chmod 755 /opt/csvoidx-manager/admin-menu.sh
+
+ln -sfn /opt/csvoidx-manager/admin-menu.sh \
+    /usr/local/bin/csvoidx-admin
+
+echo "[OK] CSVOIDX installation completed."
+echo "Launch: csvoidx-admin"
+
