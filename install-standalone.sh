@@ -95,3 +95,47 @@ ln -sfn /opt/csvoidx-manager/admin-menu.sh \
 echo "[OK] CSVOIDX installation completed."
 echo "Launch: csvoidx-admin"
 
+
+# PREMIUM_HEADER
+cat > /opt/csvoidx-manager/header.sh <<'HEADER'
+#!/usr/bin/env bash
+
+PURPLE='\033[1;35m'
+CYAN='\033[1;36m'
+GREEN='\033[1;32m'
+YELLOW='\033[1;33m'
+RED='\033[1;31m'
+RESET='\033[0m'
+
+show_header() {
+    clear
+    echo -e "${PURPLE}CSVOIDX Manager | v1.0.0 Premium Edition${RESET}"
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+
+    source /etc/os-release
+    echo "OS: $PRETTY_NAME"
+    echo "Uptime: $(uptime -p)"
+    echo "Memory: $(free -m | awk '/Mem:/ {printf "%.1f%% Used", $3/$2*100}')"
+    echo "System Load: $(awk '{print $1}' /proc/loadavg)"
+
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+}
+
+pause_menu() {
+    echo
+    read -rp "Press Enter to continue..."
+}
+
+
+HEADER
+python3 - <<'PATCH'
+from pathlib import Path
+p = Path("/opt/csvoidx-manager/admin-menu.sh")
+s = p.read_text()
+s = s.replace(
+    "BASE=/opt/csvoidx-manager/modules",
+    "source /opt/csvoidx-manager/header.sh\nBASE=/opt/csvoidx-manager/modules"
+)
+s = s.replace("    clear\n", "    show_header\n", 1)
+p.write_text(s)
+PATCH
