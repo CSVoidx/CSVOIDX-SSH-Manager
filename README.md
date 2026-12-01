@@ -86,7 +86,7 @@ csvoidx
 | Option | Ports |
 |:---:|---|
 | `1` | Any custom port |
-| `4` | **Cloudflare HTTP:** 80, 8080, 8880, 2052, 2082, 2086, 2095 |
+| `4` | **Cloudflare HTTP:** 80, 8080, 8888, 2052, 2082, 2086, 2096 |
 | `5` | **Cloudflare HTTPS (TLS):** 443, 2053, 2083, 2087, 2096, 8443 |
 
 > Port `2052` is used by the WebSocket path. The menu asks before reassigning it.
