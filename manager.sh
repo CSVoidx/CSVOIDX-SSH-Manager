@@ -97,7 +97,7 @@ main_menu() {
             2) delete_ssh_user; pause_menu ;;
             10) view_user_bandwidth; pause_menu ;;
             4) lock_ssh_user; pause_menu ;;
-            22) bash modules/tunnel-status.sh ;;
+            22) bash /opt/csvoidx-manager/modules/tunnel-status.sh ;;
             7) csvoidx_list_users; pause_menu ;;
             3) renew_ssh_user; pause_menu ;;
             1) create_ssh_user; pause_menu ;;

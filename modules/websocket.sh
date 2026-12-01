@@ -16,11 +16,11 @@ while true; do
     read -rp "Select: " opt
 
     case "$opt" in
-        1) systemctl status csvoidx-ws --no-pager ;;
-        2) systemctl start csvoidx-ws ;;
-        3) systemctl stop csvoidx-ws ;;
-        4) systemctl restart csvoidx-ws ;;
-        5) journalctl -u csvoidx-ws -n 20 --no-pager ;;
+        1) systemctl status csvoidx-ssh-ws --no-pager ;;
+        2) systemctl start csvoidx-ssh-ws ;;
+        3) systemctl stop csvoidx-ssh-ws ;;
+        4) systemctl restart csvoidx-ssh-ws ;;
+        5) journalctl -u csvoidx-ssh-ws -n 20 --no-pager ;;
         0) exit 0 ;;
         *) echo "Invalid option" ;;
     esac

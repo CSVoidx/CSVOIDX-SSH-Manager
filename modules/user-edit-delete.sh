@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+source /opt/csvoidx-manager/modules/registry.sh
+
 csvoidx_valid_user() {
     local username="$1"
 
@@ -25,6 +27,11 @@ csvoidx_valid_user() {
         echo "Current account protected."
         return 1
     fi
+
+    is_managed_user "$username" || {
+        echo "Access denied: Not a CSVOIDX managed user."
+        return 1
+    }
 
     return 0
 }
@@ -54,6 +61,7 @@ delete_ssh_user() {
 
     if userdel "$username"; then
         rm -f -- "/var/lib/csvoidx/bandwidth/$username.limit"
+        sed -i "/^${username}$/d" "$REGISTRY"
         echo "SSH user deleted successfully."
     else
         echo "Failed to delete SSH user."

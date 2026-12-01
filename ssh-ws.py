@@ -1,8 +1,9 @@
 import asyncio
+import os
 from websockets.asyncio.server import serve
 
 SSH_HOST = "127.0.0.1"
-SSH_PORT = 8080
+SSH_PORT = int(os.environ.get("SSH_PORT", "22"))
 
 async def handler(ws):
     reader, writer = await asyncio.open_connection(

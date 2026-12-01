@@ -1,64 +1,177 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+
+# GitHub repo (owner/name)
+REPO="${CSVOIDX_REPO:-CSVoidx/CSVOIDX-SSH-Manager}"
+BRANCH="${CSVOIDX_BRANCH:-main}"
+BASE="/opt/csvoidx-manager"
+NGINX_CONF="/etc/nginx/conf.d/csvoidx-2052.conf"
+SERVICE="/etc/systemd/system/csvoidx-ssh-ws.service"
+
+die()  { echo "[ERROR] $*" >&2; exit 1; }
+step() { echo; echo "==> $*"; }
+trap 'echo "[ERROR] Install failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
 echo "======================================"
 echo "       CSVOIDX SSH MANAGER"
 echo "         PUBLIC INSTALLER"
 echo "======================================"
 
-if [[ $EUID -ne 0 ]]; then
-    echo "[ERROR] Run as root."
-    exit 1
-fi
-
-if [[ ! -f /etc/os-release ]]; then
-    echo "[ERROR] Unsupported operating system."
-    exit 1
-fi
-
+[[ $EUID -eq 0 ]] || die "Run as root."
+[[ -f /etc/os-release ]] || die "Unsupported operating system."
 . /etc/os-release
-
-if [[ "$ID" != "ubuntu" || "$VERSION_ID" != "24.04" ]]; then
-    echo "[ERROR] Ubuntu 24.04 required."
-    exit 1
-fi
-
+[[ "$ID" == "ubuntu" && "$VERSION_ID" == "24.04" ]] || die "Ubuntu 24.04 required."
 echo "[OK] Ubuntu 24.04 detected"
 
-while true; do
-    read -rp "Enter Your Domain: " DOMAIN
+valid_domain() {
+    [[ "$1" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ && "$1" == *.* && "$1" != *..* ]]
+}
 
-    if [[ "$DOMAIN" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ ]] &&
-       [[ "$DOMAIN" == *.* ]] &&
-       [[ "$DOMAIN" != *..* ]]; then
-        break
-    fi
+DOMAIN="${CSVOIDX_DOMAIN:-}"
+if [[ -z "$DOMAIN" && -s /etc/csvoidx/domain.conf ]]; then
+    DOMAIN=$(tr -d '\r\n' < /etc/csvoidx/domain.conf)
+    echo "[INFO] Using saved domain: $DOMAIN"
+fi
+while ! valid_domain "$DOMAIN"; do
+    read -rp "Enter Your Domain: " DOMAIN || die "No domain given."
+    valid_domain "$DOMAIN" || echo "[ERROR] Invalid domain. Try again."
+done
+getent ahostsv4 "$DOMAIN" >/dev/null || die "Domain DNS lookup failed: $DOMAIN"
+echo "[OK] Domain resolves: $DOMAIN"
 
-    echo "[ERROR] Invalid domain. Try again."
+step "Installing dependencies"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y openssh-server nginx python3 python3-venv python3-pip \
+    curl ca-certificates tar iproute2 openssl
+
+step "Fetching CSVOIDX files"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+SELF_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)
+
+if [[ -f "$SELF_DIR/manager.sh" && -d "$SELF_DIR/modules" ]]; then
+    SRC="$SELF_DIR"
+else
+    curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" -o "$TMP/src.tar.gz"
+    mkdir "$TMP/src"
+    tar -xzf "$TMP/src.tar.gz" -C "$TMP/src" --strip-components=1
+    SRC="$TMP/src"
+fi
+
+for f in manager.sh ssh-ws.py ssh-proxy.py modules installer/nginx-template.conf; do
+    [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
-echo
-echo "Domain: $DOMAIN"
-echo "Checking DNS..."
-
-if ! command -v getent >/dev/null 2>&1; then
-    echo "[ERROR] DNS lookup utility unavailable."
-    exit 1
+mkdir -p "$BASE"
+if [[ "$SRC" != "$BASE" ]]; then
+    cp -r "$SRC/." "$BASE/"
 fi
+chmod 755 "$BASE" "$BASE/manager.sh"
 
-if ! getent ahostsv4 "$DOMAIN" >/dev/null; then
-    echo "[ERROR] Domain DNS lookup failed."
-    exit 1
-fi
-
-echo "[OK] Domain resolves successfully"
-
-mkdir -p /etc/csvoidx
+step "Creating data directories"
+mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx-manager/identities
+chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx-manager
+touch /var/lib/csvoidx-manager/users.txt
+chmod 600 /var/lib/csvoidx-manager/users.txt
 printf '%s\n' "$DOMAIN" > /etc/csvoidx/domain.conf
 chmod 644 /etc/csvoidx/domain.conf
 
+step "Creating TLS certificate (self-signed)"
+TLS_DIR=/etc/csvoidx/tls
+mkdir -p "$TLS_DIR"
+chmod 755 /etc/csvoidx "$TLS_DIR"
+if [[ ! -s "$TLS_DIR/cert.pem" || ! -s "$TLS_DIR/key.pem" ]]; then
+    openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=$DOMAIN" \
+        -keyout "$TLS_DIR/key.pem" -out "$TLS_DIR/cert.pem" 2>/dev/null
+fi
+chgrp nogroup "$TLS_DIR/key.pem"
+chmod 640 "$TLS_DIR/key.pem"
+chmod 644 "$TLS_DIR/cert.pem"
+
+step "Checking SSH (configuration is not modified)"
+systemctl is-active --quiet ssh.socket || systemctl is-active --quiet ssh || systemctl enable --now ssh
+mkdir -p /run/sshd
+SSHD_CONFIG=$(sshd -T)
+SSH_PORT=$(awk '$1 == "port" && !p {p = $2} END {print p}' <<<"$SSHD_CONFIG")
+[[ "$SSH_PORT" =~ ^[0-9]+$ ]] || die "Could not detect the SSH port."
+echo "[OK] SSH port: $SSH_PORT"
+
+step "Setting up Python environment"
+python3 -m venv "$BASE/.venv"
+"$BASE/.venv/bin/python" -m pip install --quiet "websockets>=13,<16"
+
+step "Installing SSH WebSocket service"
+cat > "$SERVICE" <<UNIT
+[Unit]
+Description=CSVOIDX SSH WebSocket Bridge
+After=network.target ssh.service
+
+[Service]
+Type=simple
+User=nobody
+Environment=SSH_PORT=$SSH_PORT
+WorkingDirectory=$BASE
+ExecStart=$BASE/.venv/bin/python $BASE/ssh-ws.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+if [[ ! -f /etc/csvoidx/proxy/2052 ]]; then
+    systemctl enable csvoidx-ssh-ws
+    systemctl restart csvoidx-ssh-ws
+fi
+
+step "Configuring Nginx"
+# Free port 80 from the stock Nginx welcome page
+rm -f /etc/nginx/sites-enabled/default
+if [[ ! -f /etc/csvoidx/proxy/2052 ]]; then
+    [[ ! -f "$NGINX_CONF" ]] || cp "$NGINX_CONF" "$TMP/nginx.old"
+    sed "s/DOMAIN/$DOMAIN/g" "$BASE/installer/nginx-template.conf" > "$NGINX_CONF"
+fi
+if ! nginx -t; then
+    if [[ -f "$TMP/nginx.old" ]]; then cp "$TMP/nginx.old" "$NGINX_CONF"; else rm -f "$NGINX_CONF"; fi
+    die "Nginx validation failed"
+fi
+systemctl enable nginx
+systemctl restart nginx
+
+if command -v ufw >/dev/null 2>&1 && ufw status | grep -q '^Status: active'; then
+    ufw allow "$SSH_PORT/tcp"
+    ufw allow 2052/tcp
+fi
+
+# Refresh proxy ports added earlier
+for f in /etc/csvoidx/proxy/*; do
+    [[ -f "$f" ]] || continue
+    systemctl restart "csvoidx-sshproxy@${f##*/}"
+done
+
+ln -sfn "$BASE/manager.sh" /usr/local/bin/csvoidx
+
+step "Verifying"
+sleep 2
+if [[ ! -f /etc/csvoidx/proxy/2052 ]]; then
+    systemctl is-active --quiet csvoidx-ssh-ws || die "WebSocket service failed: journalctl -u csvoidx-ssh-ws"
+    curl -fsS --max-time 8 -H "Host: $DOMAIN" http://127.0.0.1:2052/ || die "Nginx port 2052 not responding"
+fi
+
+if ! grep -qx 'passwordauthentication yes' <<<"$SSHD_CONFIG"; then
+    echo "[WARNING] SSH password login is disabled; password users cannot connect."
+fi
+
 echo
-echo "[OK] Domain configuration saved"
-echo "[OK] Installer preflight completed"
-echo
-echo "Next: Install SSH, Nginx, TLS and protocol services."
+echo "======================================"
+echo "[OK] CSVOIDX INSTALLED"
+echo "Domain : $DOMAIN"
+echo "SSH    : $SSH_PORT"
+echo "WS     : port 2052, path /ssh"
+echo "Menu   : csvoidx"
+echo "Ports  : csvoidx -> 12 -> 6"
+echo "======================================"

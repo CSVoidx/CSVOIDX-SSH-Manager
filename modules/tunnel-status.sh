@@ -13,25 +13,26 @@ while true; do
     echo
     echo "DOMAIN : ${CSVOIDX_DOMAIN}"
     echo "HTTP   : 2052"
-    echo "SSH    : 22 / 8080 (Local)"
+    SSH_PORT=$(sshd -T 2>/dev/null | awk '$1 == "port" && !p {p = $2} END {print p}')
+    echo "SSH    : ${SSH_PORT:=22}"
     echo "WS     : /ssh"
     echo
     echo "========== SERVICE STATUS =========="
 
-    for svc in ssh nginx tinyproxy csvoidx-ssh-ws; do
+    for svc in ssh nginx csvoidx-ssh-ws; do
         printf "%-20s : " "$svc"
         systemctl is-active "$svc"
     done
 
     echo
     echo "========== ACTIVE PORTS =========="
-    ss -lntp | grep -E ':(22|8080|2052|8888|8766)\b' || true
+    ss -lntp
 
     echo
     echo "========== OPTIONS =========="
     echo "[1] Refresh Status"
     echo "[2] Test HTTP 2052"
-    echo "[3] Test Local SSH 8080"
+    echo "[3] Test Local SSH"
     echo "[0] Back"
     echo
 
@@ -47,7 +48,7 @@ while true; do
             ;;
         3)
             timeout 3 bash -c \
-              'cat < /dev/tcp/127.0.0.1/8080' \
+              "cat < /dev/tcp/127.0.0.1/${SSH_PORT}" \
               | head -n 1
             read -rp "Press Enter..."
             ;;
