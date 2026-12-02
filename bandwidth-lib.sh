@@ -52,10 +52,34 @@ bw_usage_revoke() {
     rm -f -- "$BW_TOKEN_DIR/$1"
 }
 
-bw_usage_url() {
-    local domain="NOT CONFIGURED"
+# Port + scheme where the usage page is reachable:
+# Nginx 2052 when it is still ours, otherwise the first SSH proxy port.
+bw_usage_base() {
+    local domain="NOT CONFIGURED" p mode tls=""
     [[ -s /etc/csvoidx/domain.conf ]] && IFS= read -r domain < /etc/csvoidx/domain.conf
-    printf 'http://%s:2052/usage/%s\n' "$domain" "$(bw_usage_token "$1")"
+
+    if [[ -f /etc/nginx/conf.d/csvoidx-2052.conf ]]; then
+        printf 'http://%s:2052\n' "$domain"
+        return
+    fi
+    for p in 80 8080 8880 2052 2082 2086 2095; do
+        if [[ -f /etc/csvoidx/proxy/$p ]] && [[ "$(cat /etc/csvoidx/proxy/$p)" == "http" ]]; then
+            if [[ "$p" == "80" ]]; then printf 'http://%s\n' "$domain"; else printf 'http://%s:%s\n' "$domain" "$p"; fi
+            return
+        fi
+    done
+    for p in /etc/csvoidx/proxy/*; do
+        [[ -f "$p" ]] || continue
+        mode=$(cat "$p")
+        [[ "$mode" == "http" ]] && { printf 'http://%s:%s\n' "$domain" "${p##*/}"; return; }
+        tls="${p##*/}"
+    done
+    [[ -n "$tls" ]] && { printf 'https://%s:%s\n' "$domain" "$tls"; return; }
+    printf 'http://%s:2052\n' "$domain"
+}
+
+bw_usage_url() {
+    printf '%s/usage/%s\n' "$(bw_usage_base)" "$(bw_usage_token "$1")"
 }
 
 # True when a limit of $2 GB (0 = unlimited) is above the usage of user $1.

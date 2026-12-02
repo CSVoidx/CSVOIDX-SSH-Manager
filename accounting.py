@@ -76,7 +76,7 @@ def ssh_ports():
     try:
         out = subprocess.run(["ss", "-tlnpH"], capture_output=True, text=True, timeout=10).stdout
         for line in out.splitlines():
-            if '"sshd"' in line:
+            if '"sshd' in line:
                 m = re.search(r":(\d+)\s", line)
                 if m:
                     ports.add(int(m.group(1)))
@@ -120,7 +120,7 @@ def client_connections():
             continue
         if line[0] not in " \t":
             head = line.split()
-            if len(head) >= 4 and '"sshd"' in line:
+            if len(head) >= 4 and '"sshd' in line:
                 head = (head[-3] if len(head) >= 5 else head[2], head[-2] if len(head) >= 5 else head[3],
                         re.findall(r"pid=(\d+)", line))
             else:
@@ -242,10 +242,19 @@ def publish(online):
 
 
 def cycle(last):
+    try:
+        conns = client_connections()
+    except Exception as exc:
+        log(f"cannot read connections (ss): {exc}")
+        try:
+            publish({})
+        except Exception as exc2:
+            log(f"usage publish failed: {exc2}")
+        return last
     now = {}
     online = {}
     added = {}
-    for key, user, total in client_connections():
+    for key, user, total in conns:
         if not os.path.exists(os.path.join(BW, f"{user}.limit")):
             continue
         online[user] = online.get(user, 0) + 1

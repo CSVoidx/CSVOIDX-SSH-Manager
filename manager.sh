@@ -106,6 +106,14 @@ main_menu() {
                 break
                 ;;
             12) protocol_manager; pause_menu ;;
+            99)
+                bash /opt/csvoidx-manager/uninstall.sh
+                if [[ ! -d /opt/csvoidx-manager ]]; then
+                    echo "Goodbye."
+                    exit 0
+                fi
+                pause_menu
+                ;;
         21) bash /opt/csvoidx-manager/modules/websocket.sh ;;
         *)
                 echo -e "${YELLOW}Module under development.${RESET}"

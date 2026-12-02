@@ -66,7 +66,6 @@ csvoidx_client_config() {
     echo "Password   : Use the password set for this account"
     echo
     echo "NOTE: WebSocket requires a compatible SSH client."
-    echo "NOTE: Usage link needs port 2052 /ssh Nginx path (not released as a proxy port)."
     echo
     read -rp "Regenerate usage link (old link stops working)? (yes/no): " answer
     if [[ "$answer" == "yes" ]]; then

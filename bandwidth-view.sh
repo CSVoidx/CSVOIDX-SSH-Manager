@@ -96,7 +96,29 @@ view_user_bandwidth() {
         printf '\033[1;31m'
         echo "Accounting service is NOT running, usage is not being counted."
         echo "Start it with: systemctl restart csvoidx-accounting"
+        echo "Last log lines:"
+        journalctl -u csvoidx-accounting -n 4 --no-pager 2>/dev/null | sed 's/^/  /'
+        echo "If it was never installed, run the install command again."
         printf '\033[0m'
     fi
     echo "Used = upload + download through SSH (1 GB = 1024 MB)."
+
+    source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+    echo
+    printf '\033[1;36m'
+    echo "USAGE LINKS (give each user their own link)"
+    printf '\033[0m'
+    for file in "$dir"/*.limit; do
+        [[ -f "$file" ]] || continue
+        username=$(basename "$file" .limit)
+        [[ "$username" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || continue
+        id "$username" &>/dev/null || continue
+        (( $(id -u "$username") >= 1000 )) || continue
+        printf "%-16s %s\n" "$username" "$(bw_usage_url "$username")"
+    done
+    if ! systemctl is-active --quiet csvoidx-usage 2>/dev/null; then
+        printf '\033[1;31m'
+        echo "Usage page service is NOT running: systemctl restart csvoidx-usage"
+        printf '\033[0m'
+    fi
 }

@@ -15,7 +15,23 @@ HANDSHAKE_TIMEOUT = 15
 MAX_CLIENTS = 500
 PORT_DIR = "/etc/csvoidx/proxy"
 TLS_DIR = "/etc/csvoidx/tls"
+USAGE_HOST, USAGE_PORT = "127.0.0.1", 8767
+USAGE_RE = re.compile(rb"^GET (/usage/[0-9a-f]{24}(?:\.json)?)(?:\?\S*)? HTTP/1\.[01]\r\n")
 active = 0
+
+
+class UsageRequest(Exception):
+    """A plain browser request for the usage page (not an SSH payload)."""
+
+
+async def serve_usage(path, writer):
+    reader2, writer2 = await asyncio.open_connection(USAGE_HOST, USAGE_PORT)
+    try:
+        writer2.write(b"GET " + path + b" HTTP/1.0\r\nHost: usage\r\n\r\n")
+        await writer2.drain()
+        await pipe(reader2, writer)
+    finally:
+        writer2.close()
 
 
 async def read_request(reader):
@@ -33,6 +49,9 @@ async def read_request(reader):
             break
         if len(data) > MAX_HEADER:
             raise ConnectionError("header too large")
+    m = USAGE_RE.match(data)
+    if m and not re.search(rb"(?im)^Upgrade:", data[:end]):
+        raise UsageRequest(m.group(1))
     if data.startswith(b"CONNECT "):
         reply = b"HTTP/1.1 200 Connection Established\r\n\r\n"
     else:
@@ -89,6 +108,11 @@ async def handle(reader, writer):
         data = await asyncio.wait_for(skip_to_ssh(reader, data), HANDSHAKE_TIMEOUT)
         ssh_writer.write(data)
         await asyncio.gather(pipe(reader, ssh_writer), downstream)
+    except UsageRequest as req:
+        try:
+            await serve_usage(req.args[0], writer)
+        except (ConnectionError, OSError):
+            pass
     except (ConnectionError, OSError, asyncio.TimeoutError):
         pass
     finally:
