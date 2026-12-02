@@ -99,18 +99,28 @@ def uid_of(pid):
 
 
 def user_of(pids):
+    """(username, pid of the user-owned sshd process) or (None, None)."""
     for pid in pids:
         uid = uid_of(pid)
         if uid is not None and uid >= 1000:
             try:
-                return pwd.getpwuid(uid).pw_name
+                return pwd.getpwuid(uid).pw_name, pid
             except KeyError:
-                return None
-    return None
+                return None, None
+    return None, None
+
+
+def start_time(pid):
+    """Process start time in clock ticks (older connections have smaller values)."""
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return int(f.read().rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return 0
 
 
 def client_connections():
-    """[(key, user, total_bytes)] for established client connections of SSH users."""
+    """[(key, user, total_bytes, pid)] for established client connections of SSH users."""
     out = subprocess.run(["ss", "-tinpH", "state", "established"],
                          capture_output=True, text=True, timeout=15, check=True).stdout
     ports = ssh_ports()
@@ -138,11 +148,11 @@ def client_connections():
             continue
         acked = re.search(r"bytes_acked:(\d+)", line)
         recv = re.search(r"bytes_received:(\d+)", line)
-        user = user_of(pids)
+        user, upid = user_of(pids)
         if not user:
             continue
         total = (int(acked.group(1)) if acked else 0) + (int(recv.group(1)) if recv else 0)
-        result.append((f"{local}|{peer}", user, total))
+        result.append((f"{local}|{peer}", user, total, upid))
     return result
 
 
@@ -229,6 +239,7 @@ def publish(online):
             "limit": read_int(path) * GIB,
             "used": read_int(os.path.join(BW, f"{user}.used")),
             "online": online.get(user, 0),
+            "devices": read_int(os.path.join(BW, f"{user}.devices")),
             "status": status,
             "expire": int(exp * 86400) if exp is not None else None,
             "updated": int(time.time()),
@@ -239,6 +250,45 @@ def publish(online):
     for path in glob.glob(os.path.join(USAGE, "*.json")):
         if os.path.basename(path) not in keep:
             os.remove(path)
+
+
+def limit_devices(by_user, online):
+    """Keep only the oldest N connections of users that have a device limit."""
+    for user, conns in by_user.items():
+        limit = read_int(os.path.join(BW, f"{user}.devices"))
+        if limit <= 0 or len(conns) <= limit:
+            continue
+        conns.sort()
+        for _, pid in conns[limit:]:
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+            except (OSError, ValueError):
+                pass
+        online[user] = limit
+        log(f"DEVICE LIMIT: {user} has {len(conns)} connections, limit {limit}; "
+            f"closed {len(conns) - limit} newest")
+
+
+APPLY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "torrent-apply.sh")
+TORRENT_DIR = os.environ.get("CSVOIDX_TORRENT_DIR", "/var/lib/csvoidx/torrent")
+_guard = {"t": 0.0}
+
+
+def torrent_guard():
+    """Re-apply the torrent rules if something removed them (firewall reload)."""
+    if time.time() - _guard["t"] < 60:
+        return
+    _guard["t"] = time.time()
+    try:
+        if not os.listdir(TORRENT_DIR):
+            return
+    except OSError:
+        return
+    check = subprocess.run(["iptables", "-w", "-C", "OUTPUT", "-j", "CSVOIDX_TORRENT"],
+                           capture_output=True)
+    if check.returncode != 0:
+        subprocess.run(["bash", APPLY], capture_output=True)
+        log("torrent rules were missing and have been re-applied")
 
 
 def cycle(last):
@@ -254,10 +304,12 @@ def cycle(last):
     now = {}
     online = {}
     added = {}
-    for key, user, total in conns:
+    by_user = {}
+    for key, user, total, upid in conns:
         if not os.path.exists(os.path.join(BW, f"{user}.limit")):
             continue
         online[user] = online.get(user, 0) + 1
+        by_user.setdefault(user, []).append((start_time(upid), upid))
         prev = last.get(key)
         delta = total - prev if prev is not None and total >= prev else total
         added[user] = added.get(user, 0) + delta
@@ -276,11 +328,17 @@ def cycle(last):
         if limit_gb > 0 and read_int(os.path.join(BW, f"{user}.used")) >= limit_gb * GIB:
             enforce(user, online)
 
+    limit_devices(by_user, online)
+
     write_atomic(ONLINE, "".join(f"{u} {c}\n" for u, c in sorted(online.items())))
     try:
         publish(online)
     except Exception as exc:
         log(f"usage publish failed: {exc}")
+    try:
+        torrent_guard()
+    except Exception as exc:
+        log(f"torrent guard failed: {exc}")
     return now
 
 

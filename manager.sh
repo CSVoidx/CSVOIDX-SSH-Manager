@@ -46,6 +46,8 @@ source /opt/csvoidx-manager/modules/client-config.sh
 
 source /opt/csvoidx-manager/modules/cleanup-expired.sh
 
+source /opt/csvoidx-manager/modules/torrent-block.sh
+
 main_menu() {
     while true; do
         show_header
@@ -106,6 +108,7 @@ main_menu() {
                 break
                 ;;
             12) protocol_manager; pause_menu ;;
+            14) torrent_menu; pause_menu ;;
             99)
                 bash /opt/csvoidx-manager/uninstall.sh
                 if [[ ! -d /opt/csvoidx-manager ]]; then

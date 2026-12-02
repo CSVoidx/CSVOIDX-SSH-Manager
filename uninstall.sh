@@ -52,15 +52,24 @@ main() {
             ufw delete allow "${f##*/}/tcp" >/dev/null 2>&1
         fi
     done
-    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage; do
+    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent; do
         systemctl disable --now "$unit" >/dev/null 2>&1
     done
     rm -f /etc/systemd/system/csvoidx-ssh-ws.service \
           /etc/systemd/system/csvoidx-ws.service \
           /etc/systemd/system/csvoidx-accounting.service \
           /etc/systemd/system/csvoidx-usage.service \
+          /etc/systemd/system/csvoidx-torrent.service \
           /etc/systemd/system/csvoidx-sshproxy@.service
     systemctl daemon-reload
+    # remove the torrent firewall rules
+    local ipt
+    for ipt in iptables ip6tables; do
+        command -v "$ipt" >/dev/null 2>&1 || continue
+        while "$ipt" -w -D OUTPUT -j CSVOIDX_TORRENT 2>/dev/null; do :; done
+        "$ipt" -w -F CSVOIDX_TORRENT 2>/dev/null
+        "$ipt" -w -X CSVOIDX_TORRENT 2>/dev/null
+    done
 
     echo "[2/6] Removing Nginx config"
     if [[ -f "$NGINX_CONF" ]]; then

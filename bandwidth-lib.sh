@@ -24,7 +24,21 @@ bw_enable_user() {
 # Remove every bandwidth file of a deleted user.
 bw_remove_user() {
     bw_usage_revoke "$1"
-    rm -f -- "$BW_DIR/$1.limit" "$BW_DIR/$1.used" "$BW_DIR/$1.disabled"
+    rm -f -- "$BW_DIR/$1.limit" "$BW_DIR/$1.used" "$BW_DIR/$1.disabled" "$BW_DIR/$1.devices"
+}
+
+# Device limit = maximum simultaneous SSH connections (0 = unlimited).
+bw_device_limit() {
+    local n
+    n=$(cat "$BW_DIR/$1.devices" 2>/dev/null)
+    [[ "$n" =~ ^[0-9]+$ ]] || n=0
+    printf '%s\n' "$n"
+}
+
+bw_set_devices() {
+    mkdir -p "$BW_DIR"
+    printf '%s\n' "$2" > "$BW_DIR/$1.devices"
+    chmod 600 "$BW_DIR/$1.devices"
 }
 
 # ---- Public usage link (served by usage-server.py) ----

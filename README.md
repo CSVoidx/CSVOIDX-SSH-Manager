@@ -42,6 +42,8 @@ csvoidx
 | 🌐 **Proxy Ports** | Add any custom port, or activate Cloudflare ports in one step |
 | 🔒 **TLS Support** | TLS proxy ports with a self-signed certificate |
 | 📊 **Bandwidth Control** | Per-user GB limit with live **used / left / online** view. Users are **disabled automatically** when the limit is reached |
+| 📱 **Device Limit** | Choose how many devices each user may use at the same time (`2`, `3` ... `1000`). Extra devices are disconnected |
+| 🚫 **Torrent Block** | Block torrent for **only the users you choose**. Standard or Strict mode, survives reboots |
 | 🔗 **Usage Link** | Every user gets a private link showing **used / left / online devices / expiry**, no login needed |
 | 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
@@ -120,6 +122,7 @@ Create a user with a GB limit and validity. The usage link is ready to send righ
 | `8` | Generate Client Config |
 | `10` | Bandwidth: limit, used, left, online users |
 | `12` | Protocol Manager |
+| `14` | Torrent Block: block or allow torrent per user |
 | `20` | Cleanup Expired Users |
 | `21` | WebSocket Manager |
 | `22` | SSH Tunnel Manager |
@@ -137,6 +140,27 @@ Show it with menu `8` (client config) or menu `10` (links for all users). Send t
 - Account status: active, limit reached, expired or locked
 
 The link works on your Nginx port `2052`, or on your first HTTP proxy port if `2052` was reassigned. Menu `8` can regenerate a link, which stops the old one working.
+
+## 📱 Device Limit
+
+Menu `1` asks for a **Device Limit** when you create a user (`0` = unlimited). Change it later with menu `6` → `4`.
+
+- A device is counted as one SSH connection, which is one phone or PC using the account.
+- When a user goes over the limit, the **newest** connection is closed within 5 seconds and the older ones stay connected.
+- Menu `10` and the usage page show `online / limit`, for example `2/3`.
+
+## 🚫 Torrent Block
+
+Torrent traffic can get a VPS suspended, so you can block it for chosen users only. Everyone else is not affected.
+
+Menu `14`, or ask for it when creating a user, or menu `6` → `5`.
+
+| Mode | What it does |
+|---|---|
+| **Standard** | Blocks BitTorrent handshakes, tracker announces, DHT and torrent DNS lookups |
+| **Strict** | Standard, plus only web and DNS ports (`80 443 8080 8443 53`) are allowed. Torrent clients cannot work, but games on other ports stop too |
+
+> Standard cannot read fully encrypted torrent traffic. Use **Strict** for users you do not trust.
 
 ## 🔌 Port Setup
 

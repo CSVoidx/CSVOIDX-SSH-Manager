@@ -43,7 +43,7 @@ step "Installing dependencies"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y openssh-server nginx python3 python3-venv python3-pip \
-    curl ca-certificates tar iproute2 openssl
+    curl ca-certificates tar iproute2 openssl iptables
 
 step "Fetching CSVOIDX files"
 TMP=$(mktemp -d)
@@ -59,7 +59,7 @@ else
     SRC="$TMP/src"
 fi
 
-for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py modules installer/nginx-template.conf; do
+for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh modules installer/nginx-template.conf; do
     [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
@@ -67,11 +67,11 @@ mkdir -p "$BASE"
 if [[ "$SRC" != "$BASE" ]]; then
     cp -r "$SRC/." "$BASE/"
 fi
-chmod 755 "$BASE" "$BASE/manager.sh"
+chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh"
 
 step "Creating data directories"
-mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx-manager/identities
-chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx-manager
+mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx-manager/identities
+chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/torrent /var/lib/csvoidx-manager
 chmod 755 /var/lib/csvoidx/usage
 touch /var/lib/csvoidx-manager/users.txt
 chmod 600 /var/lib/csvoidx-manager/users.txt
@@ -173,6 +173,26 @@ systemctl daemon-reload
 systemctl enable csvoidx-usage
 systemctl restart csvoidx-usage
 
+step "Installing torrent block (per user)"
+cat > /etc/systemd/system/csvoidx-torrent.service <<UNIT
+[Unit]
+Description=CSVOIDX per-user torrent block rules
+After=network-pre.target ufw.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash $BASE/torrent-apply.sh
+SuccessExitStatus=0 3
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable csvoidx-torrent
+bash "$BASE/torrent-apply.sh" || true
+
 step "Configuring Nginx"
 # Free port 80 from the stock Nginx welcome page
 rm -f /etc/nginx/sites-enabled/default
@@ -220,5 +240,6 @@ echo "WS     : port 2052, path /ssh"
 echo "Menu   : csvoidx"
 echo "Usage  : csvoidx -> 10 (used / left / online)"
 echo "Link   : csvoidx -> 8 (usage link to give each user)"
+echo "Torrent: csvoidx -> 14 (block torrent for chosen users)"
 echo "Ports  : csvoidx -> 12 -> 6"
 echo "======================================"

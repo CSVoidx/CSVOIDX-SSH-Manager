@@ -52,7 +52,7 @@ $("u").textContent=d.username;$("s").textContent=T[d.status]||d.status;$("s").cl
 $("used").innerHTML=h(d.used)+" <small>used</small>";
 const un=d.limit===0;$("of").textContent=un?"Unlimited plan":"of "+h(d.limit);
 const pc=un?0:Math.min(100,d.used/d.limit*100);$("p").style.width=(un?100:pc)+"%";$("pc").textContent=un?"":pc.toFixed(1)+"%";
-$("left").textContent=un?"Unlimited":h(Math.max(0,d.limit-d.used));$("on").textContent=d.online;
+$("left").textContent=un?"Unlimited":h(Math.max(0,d.limit-d.used));$("on").textContent=d.online+(d.devices>0?" / "+d.devices:"");
 if(d.expire){const dt=new Date(d.expire*1000);$("ex").textContent=dt.toISOString().slice(0,10);const n=Math.ceil((d.expire-Date.now()/1000)/86400);$("dl").textContent=n>0?n:0}else{$("ex").textContent="Never";$("dl").textContent="-"}
 $("m").textContent={LIMIT_REACHED:"Data limit reached. Contact your provider to renew.",EXPIRED:"This account has expired. Contact your provider to renew.",LOCKED:"This account is locked. Contact your provider."}[d.status]||"";
 $("up").textContent=new Date(d.updated*1000).toLocaleTimeString()}catch(e){$("m").textContent="Usage link is invalid or no longer active."}}
