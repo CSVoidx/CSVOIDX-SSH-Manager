@@ -1,8 +1,6 @@
 <div align="center">
 
-# ⚡ CSVOIDX SSH Manager
-
-### Premium Edition
+<img src="docs/banner.png" alt="CSVOIDX SSH Manager" width="100%">
 
 **A one-command SSH user and port manager for Ubuntu VPS servers**
 
@@ -19,11 +17,13 @@
 
 ## 🚀 Quick Install
 
-Run this command as **root**:
+Run this command as **root** on a fresh Ubuntu 24.04 VPS:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/CSVoidx/CSVOIDX-SSH-Manager/main/install.sh)
 ```
+
+> 📋 Click the copy button at the top right of the box above, paste it into your VPS terminal and press **Enter**.
 
 Enter your domain when asked. After installation, open the menu with:
 
@@ -46,6 +46,59 @@ csvoidx
 | 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
 > ℹ️ Usage counts upload + download through SSH (1 GB = 1024 MB). It is checked every 5 seconds by the `csvoidx-accounting` service.
+
+## 📸 Screenshots
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center" valign="top">
+<b>Main menu</b><br><br>
+<img src="docs/menu.png" alt="Main menu" width="520">
+</td>
+<td align="center" valign="top">
+<b>User usage page</b><br><sub>what your customers see</sub><br><br>
+<img src="docs/usage-page.png" alt="Usage page" width="280">
+</td>
+</tr>
+</table>
+
+</div>
+
+### 📊 Bandwidth, online users and usage links
+
+Menu `10` shows the limit, used, left, online connections and status of every user, with a private usage link for each.
+
+<div align="center">
+<img src="docs/bandwidth.png" alt="User bandwidth" width="760">
+</div>
+
+### 👤 Create an account
+
+Create a user with a GB limit and validity. The usage link is ready to send right away.
+
+<div align="center">
+<img src="docs/create-user.png" alt="Create SSH user" width="760">
+</div>
+
+### 🌐 Ports and protocols
+
+<div align="center">
+<img src="docs/protocol.png" alt="Protocol manager" width="420">
+&nbsp;
+<img src="docs/ssh-port.png" alt="SSH port manager" width="420">
+<br><br>
+<img src="docs/proxy-ports.png" alt="Proxy port manager" width="760">
+</div>
+
+### 📋 Managed users
+
+<div align="center">
+<img src="docs/users.png" alt="Managed users" width="700">
+</div>
+
+> Screenshots show test accounts. Your domain and tokens are hidden.
 
 ## 📦 Requirements
 
@@ -70,8 +123,20 @@ csvoidx
 | `20` | Cleanup Expired Users |
 | `21` | WebSocket Manager |
 | `22` | SSH Tunnel Manager |
+| `99` | Uninstall (asks you to type `UNINSTALL`) |
 
 > 🛠️ Other menu options are still under development.
+
+## 🔗 Usage Link
+
+Show it with menu `8` (client config) or menu `10` (links for all users). Send the link to your customer and they can check:
+
+- Data used and data left, with a live progress bar
+- Online devices
+- Expiry date and days left
+- Account status: active, limit reached, expired or locked
+
+The link works on your Nginx port `2052`, or on your first HTTP proxy port if `2052` was reassigned. Menu `8` can regenerate a link, which stops the old one working.
 
 ## 🔌 Port Setup
 
@@ -121,6 +186,10 @@ GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf][crlf]
 ## 🔄 Update
 
 Run the install command again. Your saved domain and users are kept.
+
+## 🗑️ Uninstall
+
+Open `csvoidx` and choose `99`. SSH users and their usage data are kept unless you say yes to deleting them.
 
 ## 💬 Community & Support
 
