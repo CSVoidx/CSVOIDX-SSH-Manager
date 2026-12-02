@@ -41,9 +41,11 @@ csvoidx
 | 🔌 **Extra SSH Port** | Add or remove an extra SSH port such as `8080` |
 | 🌐 **Proxy Ports** | Add any custom port, or activate Cloudflare ports in one step |
 | 🔒 **TLS Support** | TLS proxy ports with a self-signed certificate |
+| 📊 **Bandwidth Control** | Per-user GB limit with live **used / left / online** view. Users are **disabled automatically** when the limit is reached |
+| 🔗 **Usage Link** | Every user gets a private link showing **used / left / online devices / expiry**, no login needed |
 | 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
-> ℹ️ Bandwidth limits are saved and displayed, but **not enforced** yet.
+> ℹ️ Usage counts upload + download through SSH (1 GB = 1024 MB). It is checked every 5 seconds by the `csvoidx-accounting` service.
 
 ## 📦 Requirements
 
@@ -63,7 +65,7 @@ csvoidx
 | `6` | Edit User Details |
 | `7` | List Managed Users |
 | `8` | Generate Client Config |
-| `10` | View User Bandwidth Limits |
+| `10` | Bandwidth: limit, used, left, online users |
 | `12` | Protocol Manager |
 | `20` | Cleanup Expired Users |
 | `21` | WebSocket Manager |
@@ -86,7 +88,7 @@ csvoidx
 | Option | Ports |
 |:---:|---|
 | `1` | Any custom port |
-| `4` | **Cloudflare HTTP:** 80, 8080, 8888, 2052, 2082, 2086, 2096 |
+| `4` | **Cloudflare HTTP:** 80, 8080, 8880, 2052, 2082, 2086, 2095 |
 | `5` | **Cloudflare HTTPS (TLS):** 443, 2053, 2083, 2087, 2096, 8443 |
 
 > Port `2052` is used by the WebSocket path. The menu asks before reassigning it.

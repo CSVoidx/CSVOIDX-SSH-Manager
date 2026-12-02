@@ -22,7 +22,7 @@ echo "[OK] CSVOIDX installation detected"
 echo
 echo "[INFO] Checking managed services"
 
-for service in csvoidx-ws csvoidx-ssh-ws; do
+for service in csvoidx-ws csvoidx-ssh-ws csvoidx-accounting csvoidx-usage; do
     if systemctl list-unit-files "${service}.service" --no-legend 2>/dev/null | grep -q "${service}.service"; then
         echo "[FOUND] $service"
     else

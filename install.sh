@@ -59,7 +59,7 @@ else
     SRC="$TMP/src"
 fi
 
-for f in manager.sh ssh-ws.py ssh-proxy.py modules installer/nginx-template.conf; do
+for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py modules installer/nginx-template.conf; do
     [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
@@ -70,8 +70,9 @@ fi
 chmod 755 "$BASE" "$BASE/manager.sh"
 
 step "Creating data directories"
-mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx-manager/identities
-chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx-manager
+mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx-manager/identities
+chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx-manager
+chmod 755 /var/lib/csvoidx/usage
 touch /var/lib/csvoidx-manager/users.txt
 chmod 600 /var/lib/csvoidx-manager/users.txt
 printf '%s\n' "$DOMAIN" > /etc/csvoidx/domain.conf
@@ -128,6 +129,50 @@ if [[ ! -f /etc/csvoidx/proxy/2052 ]]; then
     systemctl restart csvoidx-ssh-ws
 fi
 
+step "Installing bandwidth accounting service"
+cat > /etc/systemd/system/csvoidx-accounting.service <<UNIT
+[Unit]
+Description=CSVOIDX Bandwidth Accounting
+After=network.target ssh.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I $BASE/accounting.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable csvoidx-accounting
+systemctl restart csvoidx-accounting
+
+step "Installing usage page service"
+cat > /etc/systemd/system/csvoidx-usage.service <<UNIT
+[Unit]
+Description=CSVOIDX Usage Page
+After=network.target csvoidx-accounting.service
+
+[Service]
+Type=simple
+User=nobody
+ExecStart=/usr/bin/python3 -I $BASE/usage-server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable csvoidx-usage
+systemctl restart csvoidx-usage
+
 step "Configuring Nginx"
 # Free port 80 from the stock Nginx welcome page
 rm -f /etc/nginx/sites-enabled/default
@@ -173,5 +218,7 @@ echo "Domain : $DOMAIN"
 echo "SSH    : $SSH_PORT"
 echo "WS     : port 2052, path /ssh"
 echo "Menu   : csvoidx"
+echo "Usage  : csvoidx -> 10 (used / left / online)"
+echo "Link   : csvoidx -> 8 (usage link to give each user)"
 echo "Ports  : csvoidx -> 12 -> 6"
 echo "======================================"
