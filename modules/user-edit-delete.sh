@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 source /opt/csvoidx-manager/modules/registry.sh
+source /opt/csvoidx-manager/modules/bandwidth-lib.sh
 
 csvoidx_valid_user() {
     local username="$1"
@@ -60,7 +61,7 @@ delete_ssh_user() {
     }
 
     if userdel "$username"; then
-        rm -f -- "/var/lib/csvoidx/bandwidth/$username.limit"
+        bw_remove_user "$username"
         sed -i "/^${username}$/d" "$REGISTRY"
         echo "SSH user deleted successfully."
     else
@@ -136,6 +137,16 @@ edit_ssh_user() {
                         echo "Bandwidth set to UNLIMITED."
                     else
                         echo "Bandwidth limit saved: $gb GB"
+                    fi
+
+                    if bw_is_disabled "$username"; then
+                        if bw_has_room "$username" "$gb"; then
+                            bw_enable_user "$username"
+                            echo "User was disabled by the old limit and is ENABLED again."
+                        else
+                            echo "User is still over this limit and stays disabled."
+                            echo "Raise the limit more, or reset the used bandwidth on Renew / Unlock."
+                        fi
                     fi
                 else
                     echo "Invalid bandwidth value."

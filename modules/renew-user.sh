@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
 source /opt/csvoidx-manager/modules/registry.sh
+source /opt/csvoidx-manager/modules/bandwidth-lib.sh
 
 renew_ssh_user() {
-    local username days expiry
+    local username days expiry confirm reset
 
     echo "===== CSVOIDX SSH USER RENEWAL ====="
     read -rp "Enter username: " username
@@ -52,6 +53,15 @@ renew_ssh_user() {
 
     if chage -E "$expiry" "$username"; then
         echo "SSH account renewed successfully."
+
+        read -rp "Reset used bandwidth to 0? (yes/no): " reset
+        if [[ "$reset" == "yes" ]]; then
+            bw_reset_used "$username"
+            bw_is_disabled "$username" && bw_enable_user "$username" && echo "User ENABLED again."
+            echo "Used bandwidth reset."
+        elif bw_is_disabled "$username"; then
+            echo "User stays disabled: bandwidth limit already reached."
+        fi
     else
         echo "Renewal failed."
         return 1

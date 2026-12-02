@@ -4,6 +4,8 @@ source /opt/csvoidx-manager/modules/expiry.sh
 
 source /opt/csvoidx-manager/modules/registry.sh
 
+source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+
 create_ssh_user() {
     if [[ $EUID -ne 0 ]]; then
         echo "Root access required."
@@ -72,6 +74,9 @@ create_ssh_user() {
     local bandwidth_file="/var/lib/csvoidx/bandwidth/$username.limit"
     printf '%s\n' "$bandwidth_gb" > "$bandwidth_file"
     chmod 600 "$bandwidth_file"
+    rm -f -- "/var/lib/csvoidx/bandwidth/$username.disabled"
+    printf '0\n' > "/var/lib/csvoidx/bandwidth/$username.used"
+    chmod 600 "/var/lib/csvoidx/bandwidth/$username.used"
 
     expiry=$(chage -l "$username" | grep "^Account expires" | cut -d: -f2-)
 
@@ -86,6 +91,7 @@ create_ssh_user() {
     else
         echo "Bandwidth: ${bandwidth_gb} GB"
     fi
+    echo "Usage    : $(bw_usage_url "$username")"
     echo "Status   : CREATED"
     echo "Auth     : PASSWORD"
     echo "================================="

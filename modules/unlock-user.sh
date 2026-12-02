@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+
 unlock_ssh_user() {
     local dir="/var/lib/csvoidx/bandwidth"
     local users=()
@@ -59,6 +61,20 @@ unlock_ssh_user() {
     fi
 
     username="${users[$((choice-1))]}"
+
+    if bw_is_disabled "$username"; then
+        echo "$username was disabled because the bandwidth limit was reached."
+        read -rp "Reset used bandwidth to 0 and unlock? (yes/no): " confirm
+
+        if [[ "$confirm" == "yes" ]]; then
+            bw_reset_used "$username"
+            bw_enable_user "$username"
+            echo "SUCCESS: $username unlocked and bandwidth reset."
+        else
+            echo "Cancelled. Raise the limit from Edit User (6) > Bandwidth to re-enable."
+        fi
+        return 0
+    fi
 
     status=$(passwd -S "$username" 2>/dev/null | awk '{print $2}')
 

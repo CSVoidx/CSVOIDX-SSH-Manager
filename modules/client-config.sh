@@ -7,7 +7,7 @@ fi
 
 csvoidx_client_config() {
     local dir="/var/lib/csvoidx/bandwidth"
-    local users=() file username choice limit
+    local users=() file username choice limit answer
 
     echo
     printf '\033[1;36m'
@@ -59,8 +59,17 @@ csvoidx_client_config() {
     echo "HTTP Proxy : 8888 (localhost only)"
     echo "Bandwidth  : $limit"
     echo
+    source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+    echo "Usage Link : $(bw_usage_url "$username")"
+    echo "             (give this link to the user: used / left / expiry / online)"
+    echo
     echo "Password   : Use the password set for this account"
     echo
     echo "NOTE: WebSocket requires a compatible SSH client."
-    echo "NOTE: Bandwidth is a saved limit, not enforced usage."
+    echo
+    read -rp "Regenerate usage link (old link stops working)? (yes/no): " answer
+    if [[ "$answer" == "yes" ]]; then
+        bw_usage_revoke "$username"
+        echo "New Link   : $(bw_usage_url "$username")"
+    fi
 }

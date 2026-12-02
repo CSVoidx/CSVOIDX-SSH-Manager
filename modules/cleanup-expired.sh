@@ -65,7 +65,7 @@ csvoidx_cleanup_expired() {
 
             for selected in "${users[@]}"; do
                 if userdel "$selected"; then
-                    rm -f -- "$dir/$selected.limit"
+                    rm -f -- "$dir/$selected.limit" "$dir/$selected.used" "$dir/$selected.disabled"
                     sed -i "/^${selected}$/d" /var/lib/csvoidx-manager/users.txt
                     printf '\033[1;32mDELETED: %s\033[0m\n' "$selected"
                 else
