@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="CSVOIDX SSH Manager" width="100%">
+<img src="banner.png" alt="CSVOIDX SSH Manager" width="100%">
 
 **A one-command SSH user and port manager for Ubuntu VPS servers**
 
@@ -55,11 +55,11 @@ csvoidx
 <tr>
 <td align="center" valign="top">
 <b>Main menu</b><br><br>
-<img src="docs/menu.png" alt="Main menu" width="520">
+<img src="menu.png" alt="Main menu" width="520">
 </td>
 <td align="center" valign="top">
 <b>User usage page</b><br><sub>what your customers see</sub><br><br>
-<img src="docs/usage-page.png" alt="Usage page" width="280">
+<img src="usage-page.png" alt="Usage page" width="280">
 </td>
 </tr>
 </table>
@@ -71,7 +71,7 @@ csvoidx
 Menu `10` shows the limit, used, left, online connections and status of every user, with a private usage link for each.
 
 <div align="center">
-<img src="docs/bandwidth.png" alt="User bandwidth" width="760">
+<img src="bandwidth.png" alt="User bandwidth" width="760">
 </div>
 
 ### 👤 Create an account
@@ -79,23 +79,23 @@ Menu `10` shows the limit, used, left, online connections and status of every us
 Create a user with a GB limit and validity. The usage link is ready to send right away.
 
 <div align="center">
-<img src="docs/create-user.png" alt="Create SSH user" width="760">
+<img src="create-user.png" alt="Create SSH user" width="760">
 </div>
 
 ### 🌐 Ports and protocols
 
 <div align="center">
-<img src="docs/protocol.png" alt="Protocol manager" width="420">
+<img src="protocol.png" alt="Protocol manager" width="420">
 &nbsp;
-<img src="docs/ssh-port.png" alt="SSH port manager" width="420">
+<img src="ssh-port.png" alt="SSH port manager" width="420">
 <br><br>
-<img src="docs/proxy-ports.png" alt="Proxy port manager" width="760">
+<img src="proxy-ports.png" alt="Proxy port manager" width="760">
 </div>
 
 ### 📋 Managed users
 
 <div align="center">
-<img src="docs/users.png" alt="Managed users" width="700">
+<img src="users.png" alt="Managed users" width="700">
 </div>
 
 > Screenshots show test accounts. Your domain and tokens are hidden.
