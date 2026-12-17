@@ -67,6 +67,9 @@ view_user_bandwidth() {
             online=$(awk -v u="$username" '$1 == u {print $2}' "$online_file")
             online=${online:-0}
             total=$((total + online))
+            source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+            dev=$(bw_device_limit "$username")
+            (( dev > 0 )) && online="$online/$dev"
         else
             online="?"
         fi
@@ -102,6 +105,7 @@ view_user_bandwidth() {
         printf '\033[0m'
     fi
     echo "Used = upload + download through SSH (1 GB = 1024 MB)."
+    echo "ONLINE shows connected devices / device limit (no slash = no limit)."
 
     source /opt/csvoidx-manager/modules/bandwidth-lib.sh
     echo

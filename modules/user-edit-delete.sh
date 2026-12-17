@@ -2,6 +2,7 @@
 
 source /opt/csvoidx-manager/modules/registry.sh
 source /opt/csvoidx-manager/modules/bandwidth-lib.sh
+source /opt/csvoidx-manager/modules/torrent-lib.sh
 
 csvoidx_valid_user() {
     local username="$1"
@@ -62,6 +63,7 @@ delete_ssh_user() {
 
     if userdel "$username"; then
         bw_remove_user "$username"
+        torrent_clear "$username" >/dev/null 2>&1
         sed -i "/^${username}$/d" "$REGISTRY"
         echo "SSH user deleted successfully."
     else
@@ -87,7 +89,9 @@ edit_ssh_user() {
         echo "[1] Change Password"
         echo "[2] Change Expiry Date"
         echo "[3] Change Bandwidth Limit"
-        echo "[4] View User Details"
+        echo "[4] Change Device Limit"
+        echo "[5] Torrent Block (on / off)"
+        echo "[6] View User Details"
         echo "[0] Back"
         echo
 
@@ -154,6 +158,33 @@ edit_ssh_user() {
                 ;;
 
             4)
+                read -rp "New Device Limit (0 = Unlimited): " gb
+
+                if [[ "$gb" =~ ^(0|[1-9][0-9]{0,5})$ ]]; then
+                    bw_set_devices "$username" "$gb"
+                    if [[ "$gb" == "0" ]]; then
+                        echo "Device limit set to UNLIMITED."
+                    else
+                        echo "Device limit saved: $gb (extra devices are disconnected within 5 seconds)."
+                    fi
+                else
+                    echo "Invalid device limit."
+                fi
+                ;;
+
+            5)
+                echo "Torrent now: $(torrent_label "$username")"
+                echo "[1] Block (standard)   [2] Block (strict)   [3] Allow   [0] Cancel"
+                read -rp "Select: " gb
+                case "$gb" in
+                    1) torrent_set "$username" standard && echo "Torrent BLOCKED (standard)." ;;
+                    2) torrent_set "$username" strict && echo "Torrent BLOCKED (strict)." ;;
+                    3) torrent_clear "$username" && echo "Torrent ALLOWED." ;;
+                    *) echo "Cancelled." ;;
+                esac
+                ;;
+
+            6)
                 echo
                 echo "Username: $username"
                 echo "UID: $(id -u "$username")"
@@ -166,6 +197,10 @@ edit_ssh_user() {
                 else
                     echo "Bandwidth Limit: Not configured"
                 fi
+                gb=$(bw_device_limit "$username")
+                [[ "$gb" == "0" ]] && gb="UNLIMITED"
+                echo "Device Limit   : $gb"
+                echo "Torrent        : $(torrent_label "$username")"
                 ;;
 
             0) return 0 ;;
