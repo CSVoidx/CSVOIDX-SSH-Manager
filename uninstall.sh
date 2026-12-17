@@ -52,7 +52,7 @@ main() {
             ufw delete allow "${f##*/}/tcp" >/dev/null 2>&1
         fi
     done
-    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent; do
+    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent csvoidx-backup.timer; do
         systemctl disable --now "$unit" >/dev/null 2>&1
     done
     rm -f /etc/systemd/system/csvoidx-ssh-ws.service \
@@ -60,6 +60,8 @@ main() {
           /etc/systemd/system/csvoidx-accounting.service \
           /etc/systemd/system/csvoidx-usage.service \
           /etc/systemd/system/csvoidx-torrent.service \
+          /etc/systemd/system/csvoidx-backup.service \
+          /etc/systemd/system/csvoidx-backup.timer \
           /etc/systemd/system/csvoidx-sshproxy@.service
     systemctl daemon-reload
     # remove the torrent firewall rules
@@ -125,6 +127,7 @@ main() {
 
     echo
     echo "CSVOIDX UNINSTALLED"
+    echo "Backup files in /root/csvoidx-backups were kept."
     echo "To install again, run the one-command installer."
     return 0
 }

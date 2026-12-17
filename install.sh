@@ -59,7 +59,7 @@ else
     SRC="$TMP/src"
 fi
 
-for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh modules installer/nginx-template.conf; do
+for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh backup.sh telegram.py modules installer/nginx-template.conf; do
     [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
@@ -67,7 +67,7 @@ mkdir -p "$BASE"
 if [[ "$SRC" != "$BASE" ]]; then
     cp -r "$SRC/." "$BASE/"
 fi
-chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh"
+chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh" "$BASE/backup.sh"
 
 step "Creating data directories"
 mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx-manager/identities
@@ -241,5 +241,6 @@ echo "Menu   : csvoidx"
 echo "Usage  : csvoidx -> 10 (used / left / online)"
 echo "Link   : csvoidx -> 8 (usage link to give each user)"
 echo "Torrent: csvoidx -> 14 (block torrent for chosen users)"
+echo "Backup : csvoidx -> 18 (backup)  |  19 (restore on a new VPS)"
 echo "Ports  : csvoidx -> 12 -> 6"
 echo "======================================"

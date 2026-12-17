@@ -44,6 +44,7 @@ csvoidx
 | 📊 **Bandwidth Control** | Per-user GB limit with live **used / left / online** view. Users are **disabled automatically** when the limit is reached |
 | 📱 **Device Limit** | Choose how many devices each user may use at the same time (`2`, `3` ... `1000`). Extra devices are disconnected |
 | 🚫 **Torrent Block** | Block torrent for **only the users you choose**. Standard or Strict mode, survives reboots |
+| 💾 **Backup & Restore** | Save all users, limits and ports in one file. If your VPS dies, install on a new one and restore. Optional password and Telegram delivery |
 | 🔗 **Usage Link** | Every user gets a private link showing **used / left / online devices / expiry**, no login needed |
 | 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
@@ -123,6 +124,8 @@ Create a user with a GB limit and validity. The usage link is ready to send righ
 | `10` | Bandwidth: limit, used, left, online users |
 | `12` | Protocol Manager |
 | `14` | Torrent Block: block or allow torrent per user |
+| `18` | Backup (file, Telegram, daily auto backup) |
+| `19` | Restore (from a file or from Telegram) |
 | `20` | Cleanup Expired Users |
 | `21` | WebSocket Manager |
 | `22` | SSH Tunnel Manager |
@@ -140,6 +143,26 @@ Show it with menu `8` (client config) or menu `10` (links for all users). Send t
 - Account status: active, limit reached, expired or locked
 
 The link works on your Nginx port `2052`, or on your first HTTP proxy port if `2052` was reassigned. Menu `8` can regenerate a link, which stops the old one working.
+
+## 💾 Backup & Restore
+
+**Backup** (menu `18`) saves one file with everything your customers need:
+
+- Users with the **same passwords**, expiry dates and lock status
+- Bandwidth limits, used data, device limits and torrent blocks
+- Usage links (same link keeps working if you use the same domain)
+- Proxy ports and extra SSH ports
+
+You can protect the file with a password, send it to your **Telegram** bot, or turn on a **daily auto backup** at 03:30.
+
+**If your VPS goes down:**
+
+1. Create a new Ubuntu 24.04 VPS and run the one-command installer.
+2. Open `csvoidx` and choose `19`.
+3. Restore from a file you uploaded to `/root`, or send the backup file to your Telegram bot and choose **Download backup from Telegram**.
+4. Point your domain to the new VPS IP. Everyone can connect again with the same username and password.
+
+> The backup holds password hashes. Keep it private and use a password.
 
 ## 📱 Device Limit
 
