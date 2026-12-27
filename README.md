@@ -1,61 +1,116 @@
 <div align="center">
 
-<img src="banner.png" alt="CSVOIDX SSH Manager" width="100%">
+<img src="readme-header.svg" alt="CSVOIDX SSH Manager - Premium Edition" width="100%">
 
-**A one-command SSH user and port manager for Ubuntu VPS servers**
+<br>
 
-[![Telegram](https://img.shields.io/badge/Telegram-CSVOIDX__Labs-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/CSVOIDX_Labs)
+[![Telegram](https://img.shields.io/badge/Telegram-CSVOIDX__Labs-00E5FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1C26)](https://t.me/CSVOIDX_Labs)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-00E676?style=for-the-badge&logo=ubuntu&logoColor=white&labelColor=0B1C26)](#-requirements)
+[![Bash](https://img.shields.io/badge/Bash-Shell-00E5FF?style=for-the-badge&logo=gnubash&logoColor=white&labelColor=0B1C26)](#)
+[![Python](https://img.shields.io/badge/Python-3-00E676?style=for-the-badge&logo=python&logoColor=white&labelColor=0B1C26)](#)
+[![Status](https://img.shields.io/badge/Status-Beta-2979FF?style=for-the-badge&labelColor=0B1C26)](#-disclaimer)
 
-![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white)
-![Shell](https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Beta-yellow)
+### A one-command SSH user, port and panel manager for Ubuntu VPS servers
+
+[**Install**](#-quick-install) &nbsp;•&nbsp; [**Features**](#-features) &nbsp;•&nbsp; [**Screenshots**](#-screenshots) &nbsp;•&nbsp; [**Menu**](#-menu-guide) &nbsp;•&nbsp; [**Backup**](#-backup--restore) &nbsp;•&nbsp; [**Support**](#-community--support)
+
+<img src="divider.svg" alt="" width="100%">
 
 </div>
 
----
-
 ## 🚀 Quick Install
 
-Run this command as **root** on a fresh Ubuntu 24.04 VPS:
+Run this as **root** on a fresh Ubuntu 24.04 VPS:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/CSVoidx/CSVOIDX-SSH-Manager/main/install.sh)
 ```
 
-> 📋 Click the copy button at the top right of the box above, paste it into your VPS terminal and press **Enter**.
+> [!TIP]
+> Press the copy button at the top right of the box, paste it into your VPS terminal and hit **Enter**.
 
-Enter your domain when asked. After installation, open the menu with:
+| Step | What to do |
+|:---:|---|
+| **1** | Paste the command above and press **Enter** |
+| **2** | Enter your domain when asked (or get a free one later with menu `15`) |
+| **3** | Open the menu any time with `csvoidx` |
 
 ```bash
 csvoidx
 ```
 
+<div align="center"><img src="divider.svg" alt="" width="100%"></div>
+
+## 🔥 Why CSVOIDX
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 💼 Sell with confidence
+Per-user **GB limits**, **device limits** and expiry. Accounts switch off by themselves. Every customer gets a private **usage link**.
+
+</td>
+<td width="33%" valign="top">
+
+### 🛡️ Stay protected
+**Per-user torrent block** keeps your VPS safe from abuse reports. Locked, expired and over-limit users are cut off in seconds.
+
+</td>
+<td width="33%" valign="top">
+
+### ⚙️ Run on autopilot
+**Trial accounts** that delete themselves, **daily backups** to Telegram, auto-reboot and a free domain that follows your VPS.
+
+</td>
+</tr>
+</table>
+
 ## ✨ Features
 
-| Category | What you can do |
+### 👤 Accounts
+
+| | |
 |---|---|
 | 👤 **User Management** | Create, delete, edit, renew, lock and unlock SSH users |
 | ⏳ **Account Expiry** | Set validity in days and clean up expired users |
+| 🎁 **Trial Accounts** | One-tap trial (1h to 72h) that **deletes itself** when the time is over |
+| 📦 **Bulk Create** | Make 1-200 accounts at once with random passwords and usage links, saved to a file |
 | 📋 **Client Details** | List managed users and show connection details |
-| 🔌 **Extra SSH Port** | Add or remove an extra SSH port such as `8080` |
-| 🌐 **Proxy Ports** | Add any custom port, or activate Cloudflare ports in one step |
-| 🔒 **TLS Support** | TLS proxy ports with a self-signed certificate |
+
+### 📊 Limits and protection
+
+| | |
+|---|---|
 | 📊 **Bandwidth Control** | Per-user GB limit with live **used / left / online** view. Users are **disabled automatically** when the limit is reached |
 | 📱 **Device Limit** | Choose how many devices each user may use at the same time (`2`, `3` ... `1000`). Extra devices are disconnected |
 | 🚫 **Torrent Block** | Block torrent for **only the users you choose**. Standard or Strict mode, survives reboots |
-| 💾 **Backup & Restore** | Save all users, limits and ports in one file. If your VPS dies, install on a new one and restore. Optional password and Telegram delivery |
 | 🔗 **Usage Link** | Every user gets a private link showing **used / left / online devices / expiry**, no login needed |
-| 🎁 **Trial Accounts** | One-tap trial (1h to 72h) that **deletes itself** when the time is over |
-| 📦 **Bulk Create** | Make 1-200 accounts at once with random passwords and usage links, saved to a file |
 | 📈 **Traffic Monitor** | Live download/upload speed, top users, who is online, server totals |
+
+### 🌐 Network
+
+| | |
+|---|---|
+| 🔌 **Extra SSH Port** | Add or remove an extra SSH port such as `8080` |
+| 🌐 **Proxy Ports** | Add any custom port, or activate Cloudflare ports in one step |
+| 🔒 **TLS Support** | TLS proxy ports with a self-signed certificate |
+| 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 | 🌍 **Free Domain** | Get a free `yourname.dedyn.io` from deSEC and keep it pointed at your VPS automatically |
 | 🪧 **SSH Banner** | Show your own welcome / rules text to every client before login |
+
+### 🤖 Automation and panels
+
+| | |
+|---|---|
+| 💾 **Backup & Restore** | Save all users, limits and ports in one file. If your VPS dies, install on a new one and restore. Optional password and Telegram delivery |
 | 🔁 **Auto-Reboot** | Daily, weekly or every-N-hours reboot, optional backup to Telegram first |
 | 🖥️ **3X-UI Panel** | Install and manage 3X-UI from the same menu, with database backup and restore |
-| 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
-> ℹ️ Usage counts upload + download through SSH (1 GB = 1024 MB). It is checked every 5 seconds by the `csvoidx-accounting` service.
+> [!NOTE]
+> Usage counts upload + download through SSH (1 GB = 1024 MB). It is checked every 5 seconds by the `csvoidx-accounting` service.
+
+<div align="center"><img src="divider.svg" alt="" width="100%"></div>
 
 ## 📸 Screenshots
 
@@ -114,38 +169,28 @@ Create a user with a GB limit and validity. The usage link is ready to send righ
 
 - A fresh **Ubuntu 24.04** VPS
 - **Root** access
-- A **domain** with an A record pointing to your VPS IP
+- A **domain** with an A record pointing to your VPS IP (or use the free deSEC domain from menu `15`)
 - Required ports opened in your VPS provider's firewall
+
+<div align="center"><img src="divider.svg" alt="" width="100%"></div>
 
 ## 🧭 Menu Guide
 
-| Option | Function |
-|:---:|---|
-| `1` | Create SSH User |
-| `2` | Delete SSH User |
-| `3` | Renew SSH User |
-| `4` / `5` | Lock / Unlock SSH User |
-| `6` | Edit User Details |
-| `7` | List Managed Users |
-| `8` | Generate Client Config |
-| `9` | Trial Account (auto-deleted after the time you choose) |
-| `10` | Bandwidth: limit, used, left, online users |
-| `11` | Bulk Create Users |
-| `12` | Protocol Manager |
-| `13` | Traffic Monitor |
-| `14` | Torrent Block: block or allow torrent per user |
-| `15` | Free Domain (deSEC `*.dedyn.io`) |
-| `16` | SSH Banner |
-| `17` | Auto-Reboot Task |
-| `18` | Backup (file, Telegram, daily auto backup) |
-| `19` | Restore (from a file or from Telegram) |
-| `20` | Cleanup Expired Users |
-| `21` | WebSocket Manager |
-| `22` | SSH Tunnel Manager |
-| `23` | 3X-UI Panel (install, login info, backup, update) |
-| `99` | Uninstall (asks you to type `UNINSTALL`) |
+| Option | Function | Option | Function |
+|:---:|---|:---:|---|
+| `1` | Create SSH User | `13` | Traffic Monitor |
+| `2` | Delete SSH User | `14` | Torrent Block (per user) |
+| `3` | Renew SSH User | `15` | Free Domain (deSEC) |
+| `4` / `5` | Lock / Unlock SSH User | `16` | SSH Banner |
+| `6` | Edit User Details | `17` | Auto-Reboot Task |
+| `7` | List Managed Users | `18` | Backup |
+| `8` | Generate Client Config | `19` | Restore |
+| `9` | Trial Account | `20` | Cleanup Expired Users |
+| `10` | Bandwidth: used, left, online | `21` | WebSocket Manager |
+| `11` | Bulk Create Users | `22` | SSH Tunnel Manager |
+| `12` | Protocol Manager | `23` | 3X-UI Panel |
 
-> 🛠️ Other menu options are still under development.
+`99` uninstalls CSVOIDX (you must type `UNINSTALL`) and `0` exits the menu.
 
 ## 🆕 More Tools
 
@@ -168,9 +213,12 @@ Templates (simple, premium box, colored HTML for HTTP Injector) or your own text
 Uses a systemd timer in **server time**. Choose daily, weekly or every N hours. You can send a Telegram backup right before each reboot.
 
 ### 🖥️ 3X-UI Panel (`23`)
-Runs the official [3X-UI](https://github.com/MHSanaei/3x-ui) installer for you. The menu also shows the panel URL, changes the login, controls the service, updates, uninstalls, and **backs up / restores the panel database** (optionally password protected and sent to Telegram). Pick a panel port that CSVOIDX does not use, the menu lists the ports to avoid.
+Runs the official [3X-UI](https://github.com/MHSanaei/3x-ui) installer for you. The menu also shows the panel URL, changes the login, controls the service, updates, uninstalls, and **backs up / restores the panel database** (optionally password protected and sent to Telegram).
 
----
+> [!WARNING]
+> Pick a 3X-UI panel port that CSVOIDX does not use. The menu lists the ports to avoid before it installs.
+
+<div align="center"><img src="divider.svg" alt="" width="100%"></div>
 
 ## 🔗 Usage Link
 
@@ -196,11 +244,14 @@ You can protect the file with a password, send it to your **Telegram** bot, or t
 
 **If your VPS goes down:**
 
-1. Create a new Ubuntu 24.04 VPS and run the one-command installer.
-2. Open `csvoidx` and choose `19`.
-3. Restore from a file you uploaded to `/root`, or send the backup file to your Telegram bot and choose **Download backup from Telegram**.
-4. Point your domain to the new VPS IP. Everyone can connect again with the same username and password.
+| Step | What to do |
+|:---:|---|
+| **1** | Create a new Ubuntu 24.04 VPS and run the one-command installer |
+| **2** | Open `csvoidx` and choose `19` |
+| **3** | Restore from a file you uploaded to `/root`, or send the backup file to your Telegram bot and choose **Download backup from Telegram** |
+| **4** | Point your domain to the new VPS IP (with deSEC: menu `15` → `2`). Everyone connects again with the same username and password |
 
+> [!IMPORTANT]
 > The backup holds password hashes. Keep it private and use a password.
 
 ## 📱 Device Limit
@@ -222,17 +273,29 @@ Menu `14`, or ask for it when creating a user, or menu `6` → `5`.
 | **Standard** | Blocks BitTorrent handshakes, tracker announces, DHT and torrent DNS lookups |
 | **Strict** | Standard, plus only web and DNS ports (`80 443 8080 8443 53`) are allowed. Torrent clients cannot work, but games on other ports stop too |
 
+> [!NOTE]
 > Standard cannot read fully encrypted torrent traffic. Use **Strict** for users you do not trust.
+
+<div align="center"><img src="divider.svg" alt="" width="100%"></div>
 
 ## 🔌 Port Setup
 
-### 1. Extra SSH Port
+<details>
+<summary><b>1. Extra SSH Port</b></summary>
+
+<br>
 
 `12` → `7` → `1` → press **Enter** for `8080`
 
+> [!NOTE]
 > Add your SSH port **before** activating the proxy ports.
 
-### 2. Proxy Ports
+</details>
+
+<details>
+<summary><b>2. Proxy Ports</b></summary>
+
+<br>
 
 `12` → `6`
 
@@ -242,9 +305,17 @@ Menu `14`, or ask for it when creating a user, or menu `6` → `5`.
 | `4` | **Cloudflare HTTP:** 80, 8080, 8880, 2052, 2082, 2086, 2095 |
 | `5` | **Cloudflare HTTPS (TLS):** 443, 2053, 2083, 2087, 2096, 8443 |
 
+> [!NOTE]
 > Port `2052` is used by the WebSocket path. The menu asks before reassigning it.
 
+</details>
+
 ## 📱 HTTP Injector Setup
+
+<details>
+<summary><b>Show settings and sample payload</b></summary>
+
+<br>
 
 | Field | Value |
 |---|---|
@@ -263,6 +334,8 @@ GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf][crlf]
 - **HTTP ports:** use payload mode
 - **TLS ports:** use SSL + payload mode
 
+</details>
+
 ## ☁️ Cloudflare Notes
 
 - Direct SSH needs **DNS only** (grey cloud).
@@ -275,15 +348,15 @@ Run the install command again. Your saved domain and users are kept.
 
 ## 🗑️ Uninstall
 
-Open `csvoidx` and choose `99`. SSH users and their usage data are kept unless you say yes to deleting them.
+Open `csvoidx` and choose `99`. SSH users and their usage data are kept unless you say yes to deleting them. 3X-UI is not removed.
 
 ## 💬 Community & Support
 
-Join our Telegram channel for updates, guides and support:
-
 <div align="center">
 
-### 👉 [t.me/CSVOIDX_Labs](https://t.me/CSVOIDX_Labs) 👈
+<a href="https://t.me/CSVOIDX_Labs"><img src="https://img.shields.io/badge/JOIN%20ON%20TELEGRAM-t.me%2FCSVOIDX__Labs-00E5FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1C26" alt="Join CSVOIDX Labs on Telegram"></a>
+
+Updates, guides and support are posted in the channel.
 
 </div>
 
@@ -291,12 +364,12 @@ Join our Telegram channel for updates, guides and support:
 
 This project is in **beta**. Use it only on servers you own or are authorised to manage, and follow your local laws and your provider's terms of service. Use at your own risk.
 
----
-
 <div align="center">
 
-**Made with ❤️ by [CSVoidx](https://github.com/CSVoidx)**
+<br>
 
-⭐ Star this repository if you find it useful!
+<a href="https://t.me/CSVOIDX_Labs"><img src="readme-footer.svg" alt="CSVOIDX Labs" width="100%"></a>
+
+⭐ **Star this repository if you find it useful!**
 
 </div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="220" viewBox="0 0 1600 220">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#03070b"/><stop offset="1" stop-color="#04110d"/></linearGradient>
+<radialGradient id="a" cx=".1" cy="1" r=".6"><stop offset="0" stop-color="#2979ff" stop-opacity=".35"/><stop offset="1" stop-color="#2979ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="c" cx=".95" cy="0" r=".6"><stop offset="0" stop-color="#00e676" stop-opacity=".30"/><stop offset="1" stop-color="#00e676" stop-opacity="0"/></radialGradient>
+<linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#00e676"/></linearGradient>
+<clipPath id="r"><rect width="1600" height="220" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#r)">
+<rect width="1600" height="220" fill="url(#bg)"/><rect width="1600" height="220" fill="url(#a)"/><rect width="1600" height="220" fill="url(#c)"/>
+<text x="800" y="92" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-weight="800" font-size="52" letter-spacing="10" fill="url(#t)">CSVOIDX LABS</text>
+<text x="800" y="138" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="25" letter-spacing="3" fill="#9fb8c4">Updates, guides and support on Telegram  ·  t.me/CSVOIDX_Labs</text>
+<text x="800" y="188" text-anchor="middle" font-family="Consolas,'SFMono-Regular',Menlo,monospace" font-size="20" letter-spacing="6" fill="#5f8294">MADE WITH LOVE BY CSVOIDX</text>
+</g>
+<rect x="1" y="1" width="1598" height="218" rx="23" fill="none" stroke="#12485c" stroke-width="2"/>
+</svg>

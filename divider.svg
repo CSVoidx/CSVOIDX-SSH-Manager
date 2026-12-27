@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="22" viewBox="0 0 1200 22">
+<defs>
+<linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity="0"/><stop offset=".25" stop-color="#00e5ff"/><stop offset=".75" stop-color="#00e676"/><stop offset="1" stop-color="#00e676" stop-opacity="0"/></linearGradient>
+<filter id="b" x="-5%" y="-300%" width="110%" height="700%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect x="40" y="9" width="1120" height="4" rx="2" fill="url(#d)" filter="url(#b)" opacity=".8"/>
+<rect x="40" y="10" width="1120" height="2" rx="1" fill="url(#d)"/>
+<circle r="5" cy="11" fill="#eafffb"><animate attributeName="cx" values="60;1140;60" dur="7s" repeatCount="indefinite"/><animate attributeName="opacity" values=".2;1;.2" dur="7s" repeatCount="indefinite"/></circle>
+</svg>
