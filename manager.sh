@@ -50,6 +50,14 @@ source /opt/csvoidx-manager/modules/torrent-block.sh
 
 source /opt/csvoidx-manager/modules/backup-restore.sh
 
+source /opt/csvoidx-manager/modules/trial-user.sh
+source /opt/csvoidx-manager/modules/bulk-create.sh
+source /opt/csvoidx-manager/modules/traffic-monitor.sh
+source /opt/csvoidx-manager/modules/desec-manager.sh
+source /opt/csvoidx-manager/modules/ssh-banner.sh
+source /opt/csvoidx-manager/modules/auto-reboot.sh
+source /opt/csvoidx-manager/modules/xui-manager.sh
+
 main_menu() {
     while true; do
         show_header
@@ -78,8 +86,8 @@ main_menu() {
 
         printf "${CYAN}━━━━━━━━━━━━━━━━━━ VPN & PROTOCOLS ━━━━━━━━━━━━━━━━━━${RESET}\n"
         menu_pair 12 "Protocol Manager" 13 "Traffic Monitor"
-        menu_item 14 "Block Torrent (Anti-P2P)"
-        printf '\n\n'
+        menu_pair 14 "Block Torrent (Anti-P2P)" 23 "3X-UI Panel"
+        printf '\n'
 
         printf "${PURPLE}━━━━━━━━━━━━━━━━━━ SYSTEM SETTINGS ━━━━━━━━━━━━━━━━━${RESET}\n"
         menu_pair 15 "Free Domain (deSEC)" 16 "SSH Banner Config"
@@ -109,7 +117,14 @@ main_menu() {
                 echo "Exiting CSVOIDX Manager..."
                 break
                 ;;
+            9) trial_menu; pause_menu ;;
+            11) bulk_create_users; pause_menu ;;
             12) protocol_manager; pause_menu ;;
+            13) traffic_monitor; pause_menu ;;
+            15) desec_menu; pause_menu ;;
+            16) ssh_banner_menu; pause_menu ;;
+            17) auto_reboot_menu; pause_menu ;;
+            23) xui_menu; pause_menu ;;
             14) torrent_menu; pause_menu ;;
             18) backup_menu; pause_menu ;;
             19) restore_menu; pause_menu ;;
@@ -121,7 +136,7 @@ main_menu() {
                 fi
                 pause_menu
                 ;;
-        21) bash /opt/csvoidx-manager/modules/websocket.sh ;;
+            21) bash /opt/csvoidx-manager/modules/websocket.sh ;;
         *)
                 echo -e "${YELLOW}Module under development.${RESET}"
                 pause_menu

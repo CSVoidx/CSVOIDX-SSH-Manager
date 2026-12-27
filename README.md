@@ -46,6 +46,13 @@ csvoidx
 | 🚫 **Torrent Block** | Block torrent for **only the users you choose**. Standard or Strict mode, survives reboots |
 | 💾 **Backup & Restore** | Save all users, limits and ports in one file. If your VPS dies, install on a new one and restore. Optional password and Telegram delivery |
 | 🔗 **Usage Link** | Every user gets a private link showing **used / left / online devices / expiry**, no login needed |
+| 🎁 **Trial Accounts** | One-tap trial (1h to 72h) that **deletes itself** when the time is over |
+| 📦 **Bulk Create** | Make 1-200 accounts at once with random passwords and usage links, saved to a file |
+| 📈 **Traffic Monitor** | Live download/upload speed, top users, who is online, server totals |
+| 🌍 **Free Domain** | Get a free `yourname.dedyn.io` from deSEC and keep it pointed at your VPS automatically |
+| 🪧 **SSH Banner** | Show your own welcome / rules text to every client before login |
+| 🔁 **Auto-Reboot** | Daily, weekly or every-N-hours reboot, optional backup to Telegram first |
+| 🖥️ **3X-UI Panel** | Install and manage 3X-UI from the same menu, with database backup and restore |
 | 🕸️ **WebSocket** | SSH over WebSocket on port `2052`, path `/ssh` |
 
 > ℹ️ Usage counts upload + download through SSH (1 GB = 1024 MB). It is checked every 5 seconds by the `csvoidx-accounting` service.
@@ -121,17 +128,49 @@ Create a user with a GB limit and validity. The usage link is ready to send righ
 | `6` | Edit User Details |
 | `7` | List Managed Users |
 | `8` | Generate Client Config |
+| `9` | Trial Account (auto-deleted after the time you choose) |
 | `10` | Bandwidth: limit, used, left, online users |
+| `11` | Bulk Create Users |
 | `12` | Protocol Manager |
+| `13` | Traffic Monitor |
 | `14` | Torrent Block: block or allow torrent per user |
+| `15` | Free Domain (deSEC `*.dedyn.io`) |
+| `16` | SSH Banner |
+| `17` | Auto-Reboot Task |
 | `18` | Backup (file, Telegram, daily auto backup) |
 | `19` | Restore (from a file or from Telegram) |
 | `20` | Cleanup Expired Users |
 | `21` | WebSocket Manager |
 | `22` | SSH Tunnel Manager |
+| `23` | 3X-UI Panel (install, login info, backup, update) |
 | `99` | Uninstall (asks you to type `UNINSTALL`) |
 
 > 🛠️ Other menu options are still under development.
+
+## 🆕 More Tools
+
+### 🎁 Trial and 📦 Bulk accounts
+- **Menu `9`**: pick 1, 3, 6, 12, 24 hours (or up to 72). The account, its limits and usage link are removed automatically by a timer that checks every minute.
+- **Menu `11`**: choose a prefix (`cs` gives `cs001`, `cs002` ...), how many, days, GB, device limit and torrent block. Passwords are random. The list is saved in `/root/csvoidx-bulk/` and can be sent to your Telegram bot.
+
+### 📈 Traffic Monitor (`13`)
+Live speed (press `q` to stop), top users by usage, users online now with their device limit, and server totals. It only reads data, nothing is changed.
+
+### 🌍 Free Domain with deSEC (`15`)
+1. Make a free account at [desec.io](https://desec.io/signup) and create a token in *Token Management*.
+2. In menu `15` choose **Set up**, paste the token and pick a name. You get `yourname.dedyn.io` pointing at your VPS.
+3. Turn on **Auto IP update** and the domain follows your VPS if its IP changes. After moving to a new VPS, run option `2` once.
+
+### 🪧 SSH Banner (`16`)
+Templates (simple, premium box, colored HTML for HTTP Injector) or your own text. The config is tested before it is enabled.
+
+### 🔁 Auto-Reboot (`17`)
+Uses a systemd timer in **server time**. Choose daily, weekly or every N hours. You can send a Telegram backup right before each reboot.
+
+### 🖥️ 3X-UI Panel (`23`)
+Runs the official [3X-UI](https://github.com/MHSanaei/3x-ui) installer for you. The menu also shows the panel URL, changes the login, controls the service, updates, uninstalls, and **backs up / restores the panel database** (optionally password protected and sent to Telegram). Pick a panel port that CSVOIDX does not use, the menu lists the ports to avoid.
+
+---
 
 ## 🔗 Usage Link
 

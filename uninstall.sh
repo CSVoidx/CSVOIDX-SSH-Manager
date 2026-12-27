@@ -52,7 +52,7 @@ main() {
             ufw delete allow "${f##*/}/tcp" >/dev/null 2>&1
         fi
     done
-    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent csvoidx-backup.timer; do
+    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent csvoidx-backup.timer csvoidx-trial.timer csvoidx-reboot.timer csvoidx-desec.timer; do
         systemctl disable --now "$unit" >/dev/null 2>&1
     done
     rm -f /etc/systemd/system/csvoidx-ssh-ws.service \
@@ -62,6 +62,12 @@ main() {
           /etc/systemd/system/csvoidx-torrent.service \
           /etc/systemd/system/csvoidx-backup.service \
           /etc/systemd/system/csvoidx-backup.timer \
+          /etc/systemd/system/csvoidx-trial.service \
+          /etc/systemd/system/csvoidx-trial.timer \
+          /etc/systemd/system/csvoidx-reboot.service \
+          /etc/systemd/system/csvoidx-reboot.timer \
+          /etc/systemd/system/csvoidx-desec.service \
+          /etc/systemd/system/csvoidx-desec.timer \
           /etc/systemd/system/csvoidx-sshproxy@.service
     systemctl daemon-reload
     # remove the torrent firewall rules
@@ -72,6 +78,12 @@ main() {
         "$ipt" -w -F CSVOIDX_TORRENT 2>/dev/null
         "$ipt" -w -X CSVOIDX_TORRENT 2>/dev/null
     done
+
+    # SSH banner added by menu 16
+    if [[ -f /etc/ssh/sshd_config.d/00-csvoidx-banner.conf ]]; then
+        rm -f /etc/ssh/sshd_config.d/00-csvoidx-banner.conf /etc/ssh/csvoidx-banner.txt
+        systemctl reload ssh >/dev/null 2>&1
+    fi
 
     echo "[2/6] Removing Nginx config"
     if [[ -f "$NGINX_CONF" ]]; then
@@ -128,6 +140,7 @@ main() {
     echo
     echo "CSVOIDX UNINSTALLED"
     echo "Backup files in /root/csvoidx-backups were kept."
+    echo "3X-UI (if you installed it from menu 23) was NOT removed."
     echo "To install again, run the one-command installer."
     return 0
 }

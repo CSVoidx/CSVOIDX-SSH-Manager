@@ -59,7 +59,7 @@ else
     SRC="$TMP/src"
 fi
 
-for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh backup.sh telegram.py modules installer/nginx-template.conf; do
+for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh backup.sh telegram.py desec.py trial-reaper.sh reboot-task.sh modules installer/nginx-template.conf; do
     [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
@@ -67,11 +67,11 @@ mkdir -p "$BASE"
 if [[ "$SRC" != "$BASE" ]]; then
     cp -r "$SRC/." "$BASE/"
 fi
-chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh" "$BASE/backup.sh"
+chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh" "$BASE/backup.sh" "$BASE/trial-reaper.sh" "$BASE/reboot-task.sh"
 
 step "Creating data directories"
-mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx-manager/identities
-chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/torrent /var/lib/csvoidx-manager
+mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx-manager/identities
+chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx-manager
 chmod 755 /var/lib/csvoidx/usage
 touch /var/lib/csvoidx-manager/users.txt
 chmod 600 /var/lib/csvoidx-manager/users.txt
@@ -193,6 +193,9 @@ systemctl daemon-reload
 systemctl enable csvoidx-torrent
 bash "$BASE/torrent-apply.sh" || true
 
+step "Installing trial account cleanup timer"
+bash "$BASE/trial-reaper.sh" install-timer || echo "[WARNING] Could not enable the trial cleanup timer."
+
 step "Configuring Nginx"
 # Free port 80 from the stock Nginx welcome page
 rm -f /etc/nginx/sites-enabled/default
@@ -242,5 +245,8 @@ echo "Usage  : csvoidx -> 10 (used / left / online)"
 echo "Link   : csvoidx -> 8 (usage link to give each user)"
 echo "Torrent: csvoidx -> 14 (block torrent for chosen users)"
 echo "Backup : csvoidx -> 18 (backup)  |  19 (restore on a new VPS)"
+echo "Trial  : csvoidx -> 9  |  Bulk: 11  |  Traffic: 13"
+echo "Domain : csvoidx -> 15 (free deSEC domain)  |  Banner: 16  |  Reboot: 17"
+echo "3X-UI  : csvoidx -> 23 (install / manage the 3X-UI panel)"
 echo "Ports  : csvoidx -> 12 -> 6"
 echo "======================================"
