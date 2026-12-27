@@ -4,11 +4,9 @@
 
 <br>
 
-[![Telegram](https://img.shields.io/badge/Telegram-CSVOIDX__Labs-00E5FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1C26)](https://t.me/CSVOIDX_Labs)
-[![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-00E676?style=for-the-badge&logo=ubuntu&logoColor=white&labelColor=0B1C26)](#-requirements)
-[![Bash](https://img.shields.io/badge/Bash-Shell-00E5FF?style=for-the-badge&logo=gnubash&logoColor=white&labelColor=0B1C26)](#)
-[![Python](https://img.shields.io/badge/Python-3-00E676?style=for-the-badge&logo=python&logoColor=white&labelColor=0B1C26)](#)
-[![Status](https://img.shields.io/badge/Status-Beta-2979FF?style=for-the-badge&labelColor=0B1C26)](#-disclaimer)
+<a href="https://t.me/CSVOIDX_Labs"><img src="badge-telegram.svg" alt="Telegram CSVOIDX_Labs" height="40"></a>
+&nbsp;
+<img src="badges-row.svg" alt="Ubuntu 24.04, Bash, Python 3, Beta" height="40">
 
 ### A one-command SSH user, port and panel manager for Ubuntu VPS servers
 
@@ -354,7 +352,7 @@ Open `csvoidx` and choose `99`. SSH users and their usage data are kept unless y
 
 <div align="center">
 
-<a href="https://t.me/CSVOIDX_Labs"><img src="https://img.shields.io/badge/JOIN%20ON%20TELEGRAM-t.me%2FCSVOIDX__Labs-00E5FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0B1C26" alt="Join CSVOIDX Labs on Telegram"></a>
+<a href="https://t.me/CSVOIDX_Labs"><img src="button-telegram.svg" alt="Join CSVOIDX Labs on Telegram" width="400"></a>
 
 Updates, guides and support are posted in the channel.
 

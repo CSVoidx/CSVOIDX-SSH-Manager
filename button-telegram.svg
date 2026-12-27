@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="72" viewBox="0 0 400 72">
+<defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#00e676"/></linearGradient>
+<filter id="s" x="-10%" y="-40%" width="120%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<rect x="8" y="12" width="384" height="52" rx="14" fill="url(#b)" opacity=".45" filter="url(#s)"/>
+<rect x="6" y="6" width="388" height="60" rx="14" fill="url(#b)"/>
+<g transform="translate(34,22) scale(1.35)"><path d="M0 7 L16 0 L13 17 L8 12 L5 16 L4 10 Z" fill="#032a30"/></g>
+<text x="82" y="32" font-family="Verdana,DejaVu Sans,Segoe UI,Arial,sans-serif" font-weight="800" font-size="19" letter-spacing="2" fill="#032a30">JOIN ON TELEGRAM</text>
+<text x="82" y="53" font-family="Verdana,DejaVu Sans,Segoe UI,Arial,sans-serif" font-size="14" letter-spacing="1" fill="#0a4a4f">t.me/CSVOIDX_Labs</text>
+</svg>
