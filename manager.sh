@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Stop systemctl from printing clickable file links. In some terminals an unfinished
+# link leaves the rest of the screen underlined.
+export SYSTEMD_URLIFY=0
+
 source /opt/csvoidx-manager/modules/protocol-manager.sh
 
 PURPLE='\033[1;35m'
