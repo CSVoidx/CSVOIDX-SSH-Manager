@@ -64,6 +64,7 @@ delete_ssh_user() {
     if userdel "$username"; then
         bw_remove_user "$username"
         torrent_clear "$username" >/dev/null 2>&1
+        rm -f -- "/var/lib/csvoidx/wgout/${username:?}" 2>/dev/null
         sed -i "/^${username}$/d" "$REGISTRY"
         echo "SSH user deleted successfully."
     else

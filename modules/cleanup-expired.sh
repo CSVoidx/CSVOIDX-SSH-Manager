@@ -68,6 +68,7 @@ csvoidx_cleanup_expired() {
                     rm -f -- "${dir:?}/${selected:?}.limit" "${dir:?}/${selected:?}.used" "${dir:?}/${selected:?}.disabled"
                     declare -F bw_remove_user >/dev/null && bw_remove_user "$selected"
                     declare -F torrent_clear >/dev/null && torrent_clear "$selected" >/dev/null 2>&1
+                    rm -f -- "/var/lib/csvoidx/wgout/${selected:?}" 2>/dev/null
                     sed -i "/^${selected}$/d" /var/lib/csvoidx-manager/users.txt
                     printf '\033[1;32mDELETED: %s\033[0m\n' "$selected"
                 else

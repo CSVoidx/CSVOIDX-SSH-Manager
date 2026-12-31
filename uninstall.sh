@@ -52,7 +52,7 @@ main() {
             ufw delete allow "${f##*/}/tcp" >/dev/null 2>&1
         fi
     done
-    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent csvoidx-backup.timer csvoidx-trial.timer csvoidx-reboot.timer csvoidx-desec.timer; do
+    for unit in csvoidx-ssh-ws csvoidx-ws csvoidx-accounting csvoidx-usage csvoidx-torrent csvoidx-backup.timer csvoidx-trial.timer csvoidx-reboot.timer csvoidx-desec.timer csvoidx-license.timer csvoidx-wgout.service; do
         systemctl disable --now "$unit" >/dev/null 2>&1
     done
     rm -f /etc/systemd/system/csvoidx-ssh-ws.service \
@@ -63,12 +63,16 @@ main() {
           /etc/systemd/system/csvoidx-backup.service \
           /etc/systemd/system/csvoidx-backup.timer \
           /etc/systemd/system/csvoidx-trial.service \
+          /etc/systemd/system/csvoidx-license.service \
+          /etc/systemd/system/csvoidx-license.timer \
+          /etc/systemd/system/csvoidx-wgout.service \
           /etc/systemd/system/csvoidx-trial.timer \
           /etc/systemd/system/csvoidx-reboot.service \
           /etc/systemd/system/csvoidx-reboot.timer \
           /etc/systemd/system/csvoidx-desec.service \
           /etc/systemd/system/csvoidx-desec.timer \
           /etc/systemd/system/csvoidx-sshproxy@.service
+    bash /opt/csvoidx-manager/wg-route.sh down >/dev/null 2>&1
     systemctl daemon-reload
     # remove the torrent firewall rules
     local ipt

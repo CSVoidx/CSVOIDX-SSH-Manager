@@ -59,7 +59,7 @@ else
     SRC="$TMP/src"
 fi
 
-for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh backup.sh telegram.py desec.py trial-reaper.sh reboot-task.sh modules installer/nginx-template.conf; do
+for f in manager.sh ssh-ws.py ssh-proxy.py accounting.py usage-server.py torrent-apply.sh backup.sh telegram.py desec.py wg-route.sh license-client.py trial-reaper.sh reboot-task.sh modules installer/nginx-template.conf; do
     [[ -e "$SRC/$f" ]] || die "Missing file in source: $f"
 done
 
@@ -67,11 +67,11 @@ mkdir -p "$BASE"
 if [[ "$SRC" != "$BASE" ]]; then
     cp -r "$SRC/." "$BASE/"
 fi
-chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh" "$BASE/backup.sh" "$BASE/trial-reaper.sh" "$BASE/reboot-task.sh"
+chmod 755 "$BASE" "$BASE/manager.sh" "$BASE/torrent-apply.sh" "$BASE/backup.sh" "$BASE/trial-reaper.sh" "$BASE/reboot-task.sh" "$BASE/wg-route.sh"
 
 step "Creating data directories"
-mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx-manager/identities
-chmod 700 /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx-manager
+mkdir -p /etc/csvoidx /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/usage /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx/wgout /var/lib/csvoidx-manager/identities
+chmod 700 /var/lib/csvoidx/wgout /var/lib/csvoidx/bandwidth /var/lib/csvoidx/tokens /var/lib/csvoidx/torrent /var/lib/csvoidx/trials /var/lib/csvoidx-manager
 chmod 755 /var/lib/csvoidx/usage
 touch /var/lib/csvoidx-manager/users.txt
 chmod 600 /var/lib/csvoidx-manager/users.txt
@@ -195,6 +195,33 @@ bash "$BASE/torrent-apply.sh" || true
 
 step "Installing trial account cleanup timer"
 bash "$BASE/trial-reaper.sh" install-timer || echo "[WARNING] Could not enable the trial cleanup timer."
+
+if [[ -f /etc/csvoidx/license.conf ]]; then
+    step "Installing license check timer"
+    cat > /etc/systemd/system/csvoidx-license.service <<UNIT
+[Unit]
+Description=CSVOIDX license check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I $BASE/license-client.py check
+UNIT
+    cat > /etc/systemd/system/csvoidx-license.timer <<UNIT
+[Unit]
+Description=CSVOIDX daily license check
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=3600
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable --now csvoidx-license.timer || echo "[WARNING] Could not enable the license timer."
+fi
 
 step "Configuring Nginx"
 # Free port 80 from the stock Nginx welcome page

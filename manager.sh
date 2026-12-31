@@ -22,6 +22,7 @@ show_header() {
     echo "Uptime: $(uptime -p)"
     echo "Memory: $(free -m | awk '/Mem:/ {printf "%.1f%% Used", $3/$2*100}')"
     echo "System Load: $(awk '{print $1}' /proc/loadavg)"
+    license_line
 
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 }
@@ -56,6 +57,8 @@ source /opt/csvoidx-manager/modules/backup-restore.sh
 
 source /opt/csvoidx-manager/modules/trial-user.sh
 source /opt/csvoidx-manager/modules/bulk-create.sh
+source /opt/csvoidx-manager/modules/license.sh
+source /opt/csvoidx-manager/modules/wireguard-out.sh
 source /opt/csvoidx-manager/modules/traffic-monitor.sh
 source /opt/csvoidx-manager/modules/desec-manager.sh
 source /opt/csvoidx-manager/modules/ssh-banner.sh
@@ -98,6 +101,9 @@ main_menu() {
         menu_pair 17 "Auto-Reboot Task" 18 "Backup User Data"
         menu_pair 19 "Restore User Data" 20 "Cleanup Expired Users"
         menu_pair 21 "WebSocket Manager" 22 "SSH Tunnel Manager"
+        menu_item 25 "WireGuard Outbound"
+        [[ -f /etc/csvoidx/license.conf ]] && menu_item 24 "License / Update"
+        printf '\n'
         printf '\n'
 
         printf "${RED}━━━━━━━━━━━━━━━━━━ DANGER ZONE ━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
@@ -115,20 +121,22 @@ main_menu() {
             4) lock_ssh_user; pause_menu ;;
             22) bash /opt/csvoidx-manager/modules/tunnel-status.sh ;;
             7) csvoidx_list_users; pause_menu ;;
-            3) renew_ssh_user; pause_menu ;;
-            1) create_ssh_user; pause_menu ;;
+            3) license_require && renew_ssh_user; pause_menu ;;
+            1) license_require && create_ssh_user; pause_menu ;;
             0)
                 echo "Exiting CSVOIDX Manager..."
                 break
                 ;;
-            9) trial_menu; pause_menu ;;
-            11) bulk_create_users; pause_menu ;;
+            9) license_require && trial_menu; pause_menu ;;
+            11) license_require && bulk_create_users; pause_menu ;;
             12) protocol_manager; pause_menu ;;
             13) traffic_monitor; pause_menu ;;
             15) desec_menu; pause_menu ;;
             16) ssh_banner_menu; pause_menu ;;
             17) auto_reboot_menu; pause_menu ;;
             23) xui_menu; pause_menu ;;
+            24) license_menu; pause_menu ;;
+            25) wgo_menu; pause_menu ;;
             14) torrent_menu; pause_menu ;;
             18) backup_menu; pause_menu ;;
             19) restore_menu; pause_menu ;;

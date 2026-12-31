@@ -49,6 +49,9 @@ create_trial_user() {
     torrent=${torrent:-yes}
     [[ "$torrent" == "yes" || "$torrent" == "no" ]] || { echo "Type yes or no."; return 1; }
 
+    WGO_WANT=no
+    declare -F wgo_ask_new >/dev/null && wgo_ask_new "this trial"
+
     while :; do
         user="trial$(head -c 64 /dev/urandom | tr -dc 'a-z0-9' | head -c 5)"
         id "$user" &>/dev/null || break
@@ -66,6 +69,10 @@ create_trial_user() {
         return 1
     fi
 
+    if [[ "$WGO_WANT" == "yes" ]]; then
+        wgo_user_add "$user" >/dev/null 2>&1 || WGO_WANT=failed
+    fi
+
     mkdir -p "$TRIAL_DIR" && chmod 700 "$TRIAL_DIR"
     printf '%s\n' "$end" > "$TRIAL_DIR/$user"
     chmod 600 "$TRIAL_DIR/$user"
@@ -81,6 +88,8 @@ create_trial_user() {
     [[ "$gb" == "0" ]] && echo "Bandwidth: UNLIMITED" || echo "Bandwidth: ${gb} GB"
     [[ "$devices" == "0" ]] && echo "Devices  : UNLIMITED" || echo "Devices  : max $devices"
     [[ "$torrent" == "yes" ]] && echo "Torrent  : BLOCKED" || echo "Torrent  : allowed"
+    [[ "$WGO_WANT" == "yes" ]] && echo "WireGuard: ON"
+    [[ "$WGO_WANT" == "failed" ]] && echo "WireGuard: could not be enabled (use menu 25)"
     echo "Usage    : $(bw_usage_url "$user")"
     echo "==================================="
 }

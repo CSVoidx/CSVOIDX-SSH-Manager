@@ -65,6 +65,9 @@ create_ssh_user() {
 
     read -rp "Block torrent for this user? (yes/no): " block_torrent
 
+    WGO_WANT=no
+    declare -F wgo_ask_new >/dev/null && wgo_ask_new "this user"
+
     if ! useradd -m -s /bin/bash "$username"; then
         echo "Account creation failed."
         return 1
@@ -100,6 +103,10 @@ create_ssh_user() {
         torrent_set "$username" standard >/dev/null 2>&1
     fi
 
+    if [[ "$WGO_WANT" == "yes" ]]; then
+        wgo_user_add "$username" >/dev/null 2>&1 || WGO_WANT=failed
+    fi
+
     expiry=$(chage -l "$username" | grep "^Account expires" | cut -d: -f2-)
 
     echo
@@ -123,6 +130,8 @@ create_ssh_user() {
     else
         echo "Torrent  : allowed"
     fi
+    [[ "$WGO_WANT" == "yes" ]] && echo "WireGuard: ON (exits via your WireGuard upstream)"
+    [[ "$WGO_WANT" == "failed" ]] && echo "WireGuard: could not be enabled (use menu 25)"
     echo "Usage    : $(bw_usage_url "$username")"
     echo "Status   : CREATED"
     echo "Auth     : PASSWORD"

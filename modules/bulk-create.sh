@@ -34,8 +34,11 @@ bulk_create_users() {
     torrent=${torrent:-yes}
     [[ "$torrent" == "yes" || "$torrent" == "no" ]] || { echo "Type yes or no."; return 1; }
 
+    WGO_WANT=no
+    declare -F wgo_ask_new >/dev/null && wgo_ask_new "all of them"
+
     echo
-    echo "Will create $count account(s): ${prefix}001, ${prefix}002 ... (names already in use are skipped) | $days days | ${gb} GB | $devices device(s) | torrent block: $torrent"
+    echo "Will create $count account(s): ${prefix}001, ${prefix}002 ... (names already in use are skipped) | $days days | ${gb} GB | $devices device(s) | torrent block: $torrent | WireGuard: $WGO_WANT"
     read -rp "Type YES to continue: " ok
     [[ "$ok" == "YES" ]] || { echo "Cancelled."; return 0; }
 
@@ -65,6 +68,7 @@ bulk_create_users() {
         if csvoidx_make_user "$name" "$pass" "$expiry_date" "$gb" "$devices" "$torrent"; then
             url=$(bw_usage_url "$name")
             printf '%s | %s | %s\n' "$name" "$pass" "$url" >> "$out"
+            [[ "$WGO_WANT" == "yes" ]] && WGO_NOAPPLY=1 wgo_user_add "$name" >/dev/null 2>&1
             made=$((made + 1))
         else
             echo "Failed: $name"
@@ -74,6 +78,7 @@ bulk_create_users() {
     done
     unset CSVOIDX_DEFER_APPLY
     [[ "$torrent" == "yes" ]] && torrent_apply >/dev/null 2>&1
+    [[ "$WGO_WANT" == "yes" ]] && bash /opt/csvoidx-manager/wg-route.sh apply >/dev/null 2>&1
 
     echo
     echo "Created $made of $count account(s). Existing names skipped: $skipped"

@@ -70,6 +70,7 @@ csvoidx_purge_user() {
     userdel -r "$user" >/dev/null 2>&1 || userdel "$user" >/dev/null 2>&1 || return 1
     bw_remove_user "$user"
     torrent_clear "$user" >/dev/null 2>&1
+    rm -f -- "/var/lib/csvoidx/wgout/${user:?}" 2>/dev/null
     sed -i "/^${user}$/d" "$REGISTRY"
     return 0
 }
